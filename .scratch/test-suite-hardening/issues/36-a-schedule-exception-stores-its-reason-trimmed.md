@@ -17,6 +17,8 @@ is nothing for the trim to remove (2026-10-09).
 
 **Status:** resolved
 
+**Resolved by:** [PR #140](https://github.com/luisd57/therapy-app/pull/140)
+
 - [x] A Schedule Exception created with a padded reason returns the reason without the padding
 - [x] One created with a whitespace-only reason returns an empty reason
 - [x] A one-file Infection run no longer reports the row as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead
