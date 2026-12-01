@@ -71,7 +71,37 @@ final class ScheduleExceptionTest extends TestCase
         $this->assertSame($now, $exception->getCreatedAt());
     }
 
-    public function testCreateWithEmptyReasonTrimsToEmpty(): void
+    public function testCreateTrimsPaddingAroundReason(): void
+    {
+        $exception = ScheduleException::create(
+            id: ExceptionId::generate(),
+            therapist: DomainTestHelper::createTherapist(),
+            startDateTime: self::utc('2026-04-01 09:00'),
+            endDateTime: self::utc('2026-04-01 12:00'),
+            now: new DateTimeImmutable('2026-03-01T10:00:00+00:00'),
+            practiceTimeZone: self::practiceTimeZone(),
+            reason: "  Personal day \n",
+        );
+
+        $this->assertSame('Personal day', $exception->getReason());
+    }
+
+    public function testCreateWithWhitespaceOnlyReasonStoresEmpty(): void
+    {
+        $exception = ScheduleException::create(
+            id: ExceptionId::generate(),
+            therapist: DomainTestHelper::createTherapist(),
+            startDateTime: self::utc('2026-04-01 09:00'),
+            endDateTime: self::utc('2026-04-01 12:00'),
+            now: new DateTimeImmutable('2026-03-01T10:00:00+00:00'),
+            practiceTimeZone: self::practiceTimeZone(),
+            reason: " \t\n ",
+        );
+
+        $this->assertSame('', $exception->getReason());
+    }
+
+    public function testCreateWithoutReasonDefaultsToEmpty(): void
     {
         $exception = ScheduleException::create(
             id: ExceptionId::generate(),

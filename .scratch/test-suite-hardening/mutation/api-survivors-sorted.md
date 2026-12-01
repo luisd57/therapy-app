@@ -9,12 +9,12 @@ whoever touches the line next. Sorted by hand, so a rerun of the list does not u
 | Date | 2026-10-09 |
 | Sorted from | `api-survivors.md` at `ccfdc24` |
 | Source read at | `339b00e`, squashed into `fd6e403`. `API/src` is the same at all three commits |
-| Kind 1, real gap | 11 |
+| Kind 1, real gap | 10 |
 | Kind 2, harmless | 81 |
 | Kind 3, awkward but real | 9 |
-| Sorted | 101 |
+| Sorted | 100 |
 | Skipped | 0 |
-| Total | 101 |
+| Total | 100 |
 
 The timed-out mutant (`AvailabilityComputer.php` line 108) is not a survivor and is not sorted.
 
@@ -81,6 +81,11 @@ Ticket 35 closed on 2026-11-24. Its three Kind 1 UnwrapRtrim rows, one each in
 are killed: with a frontend URL ending in a slash, each link handed to the email sender has one
 slash before its path. All three left the total. The two Kind 2 log-context rows on each file stay.
 
+Ticket 36 closed on 2026-12-01. Its Kind 1 UnwrapTrim row in `ScheduleException.php` is killed: a
+Schedule Exception created with a padded reason returns it without the padding, and one created
+with a whitespace-only reason returns an empty one. The row left the total. The Kind 1 LessThan
+row on that file stays for ticket 37.
+
 - **1, real gap**: output or stored state changes through a public seam, on input the system can
   really receive, and an existing test seam can see it.
 - **2, harmless**: equivalent mutant, or it only changes diagnostics or narration (log context,
@@ -88,13 +93,12 @@ slash before its path. All three left the total. The two Kind 2 log-context rows
 - **3, awkward but real**: a true difference that needs input the system does not produce today
   (a second therapist, a race, a config value with a quote in it).
 
-## Kind 1, real gap (11)
+## Kind 1, real gap (10)
 
 ### `src/Domain/Appointment/Entity/ScheduleException.php`
 
 | Line | Mutator | Reason |
 |---|---|---|
-| 65 | UnwrapTrim | The reason is stored trimmed. testCreateWithEmptyReasonTrimsToEmpty passes no reason at all, so nothing is trimmed. |
 | 100 | LessThan | An exception starting exactly when the slot ends must not block it. The adjacent test covers only the other side. |
 
 ### `src/Domain/User/ValueObject/Address.php`

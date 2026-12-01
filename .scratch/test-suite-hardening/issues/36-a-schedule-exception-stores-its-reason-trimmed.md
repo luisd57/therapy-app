@@ -1,5 +1,7 @@
 # 36 - A Schedule Exception stores its reason trimmed
 
+> Frozen record, resolved 2026-12-01.
+
 **What to build:** a test that fails when a Schedule Exception keeps the
 padding around its reason.
 
@@ -13,8 +15,8 @@ is nothing for the trim to remove (2026-10-09).
 
 **Blocked by:** None - can start immediately.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] A Schedule Exception created with a padded reason returns the reason without the padding
-- [ ] One created with a whitespace-only reason returns an empty reason
-- [ ] A one-file Infection run no longer reports the row as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead
+- [x] A Schedule Exception created with a padded reason returns the reason without the padding
+- [x] One created with a whitespace-only reason returns an empty reason
+- [x] A one-file Infection run no longer reports the row as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead
