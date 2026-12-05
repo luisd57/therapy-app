@@ -354,6 +354,44 @@ final class ScheduleExceptionTest extends TestCase
         $this->assertFalse($exception->overlapsTimeSlot($slot));
     }
 
+    public function testOverlapsTimeSlotWhenStartingAtSlotEndDoesNotOverlap(): void
+    {
+        $exception = ScheduleException::create(
+            id: ExceptionId::generate(),
+            therapist: DomainTestHelper::createTherapist(),
+            startDateTime: self::utc('2026-04-01 10:00'),
+            endDateTime: self::utc('2026-04-01 11:00'),
+            now: new DateTimeImmutable(),
+            practiceTimeZone: self::practiceTimeZone(),
+        );
+
+        $slot = TimeSlot::fromStartEnd(
+            self::utc('2026-04-01 09:10'),
+            self::utc('2026-04-01 10:00'),
+        );
+
+        $this->assertFalse($exception->overlapsTimeSlot($slot));
+    }
+
+    public function testOverlapsTimeSlotWhenStartingOneMinuteBeforeSlotEndOverlaps(): void
+    {
+        $exception = ScheduleException::create(
+            id: ExceptionId::generate(),
+            therapist: DomainTestHelper::createTherapist(),
+            startDateTime: self::utc('2026-04-01 09:59'),
+            endDateTime: self::utc('2026-04-01 11:00'),
+            now: new DateTimeImmutable(),
+            practiceTimeZone: self::practiceTimeZone(),
+        );
+
+        $slot = TimeSlot::fromStartEnd(
+            self::utc('2026-04-01 09:10'),
+            self::utc('2026-04-01 10:00'),
+        );
+
+        $this->assertTrue($exception->overlapsTimeSlot($slot));
+    }
+
     // --- reconstitute ---
 
     public function testReconstituteRestoresAllProperties(): void

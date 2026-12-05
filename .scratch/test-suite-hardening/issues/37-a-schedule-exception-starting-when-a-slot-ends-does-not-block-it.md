@@ -1,5 +1,7 @@
 # 37 - A Schedule Exception starting when a Slot ends does not block it
 
+> Frozen record, resolved 2026-12-05.
+
 **What to build:** a test that fails when a Schedule Exception blocks the Slot
 that ends at the exact Instant the exception starts.
 
@@ -16,8 +18,8 @@ with it, and the Therapist loses a Slot they never closed.
 
 **Blocked by:** None - can start immediately.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] A Schedule Exception starting at the Instant a Slot ends does not overlap that Slot
-- [ ] The same exception starting one minute earlier does overlap it
-- [ ] A one-file Infection run no longer reports the row as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead
+- [x] A Schedule Exception starting at the Instant a Slot ends does not overlap that Slot
+- [x] The same exception starting one minute earlier does overlap it
+- [x] A one-file Infection run no longer reports the row as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead
