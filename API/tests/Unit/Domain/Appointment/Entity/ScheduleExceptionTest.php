@@ -361,7 +361,7 @@ final class ScheduleExceptionTest extends TestCase
             therapist: DomainTestHelper::createTherapist(),
             startDateTime: self::utc('2026-04-01 10:00'),
             endDateTime: self::utc('2026-04-01 11:00'),
-            now: new DateTimeImmutable(),
+            now: self::utc('2026-03-01 10:00'),
             practiceTimeZone: self::practiceTimeZone(),
         );
 
@@ -380,7 +380,7 @@ final class ScheduleExceptionTest extends TestCase
             therapist: DomainTestHelper::createTherapist(),
             startDateTime: self::utc('2026-04-01 09:59'),
             endDateTime: self::utc('2026-04-01 11:00'),
-            now: new DateTimeImmutable(),
+            now: self::utc('2026-03-01 10:00'),
             practiceTimeZone: self::practiceTimeZone(),
         );
 
