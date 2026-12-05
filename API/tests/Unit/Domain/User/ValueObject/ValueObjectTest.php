@@ -180,7 +180,7 @@ final class ValueObjectTest extends TestCase
         Address::create('123 Main St', 'Springfield', '');
     }
 
-    public function testAddressTrimsWhitespace(): void
+    public function testAddressTrimsStreetCityAndCountry(): void
     {
         $address = Address::create('  123 Main St  ', '  Springfield  ', '  USA  ');
         $this->assertSame('123 Main St', $address->getStreet());
@@ -198,6 +198,18 @@ final class ValueObjectTest extends TestCase
     {
         $address = Address::create('123 Main St', 'Springfield', 'USA', state: '  IL  ');
         $this->assertSame('IL', $address->getState());
+    }
+
+    public function testAddressStoresWhitespaceOnlyPostalCodeAsNull(): void
+    {
+        $address = Address::create('123 Main St', 'Springfield', 'USA', '   ');
+        $this->assertNull($address->getPostalCode());
+    }
+
+    public function testAddressStoresWhitespaceOnlyStateAsNull(): void
+    {
+        $address = Address::create('123 Main St', 'Springfield', 'USA', state: '   ');
+        $this->assertNull($address->getState());
     }
 
     public function testAddressGetFullAddressWithState(): void

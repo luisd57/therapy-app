@@ -51,9 +51,16 @@ final readonly class Address
             street: $street,
             city: $city,
             country: $country,
-            postalCode: $postalCode ? trim($postalCode) : null,
-            state: $state ? trim($state) : null,
+            postalCode: self::trimToNull($postalCode),
+            state: self::trimToNull($state),
         );
+    }
+
+    private static function trimToNull(?string $value): ?string
+    {
+        $value = trim($value ?? '');
+
+        return $value === '' ? null : $value;
     }
 
     public function getStreet(): string

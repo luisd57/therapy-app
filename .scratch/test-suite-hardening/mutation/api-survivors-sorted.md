@@ -92,7 +92,8 @@ minute earlier does. The row left the total, and that file has no rows left.
 
 Ticket 38 closed on 2026-12-05. Its two Kind 1 UnwrapTrim rows in `Address.php` are killed: an
 Address created with a padded postal code or a padded state returns it without the padding. Both
-left the total, and that file has no rows left.
+left the total, and that file has no rows left. A whitespace-only postal code or state used to be
+stored as an empty string and is now stored as null, the same as an empty one.
 
 - **1, real gap**: output or stored state changes through a public seam, on input the system can
   really receive, and an existing test seam can see it.
