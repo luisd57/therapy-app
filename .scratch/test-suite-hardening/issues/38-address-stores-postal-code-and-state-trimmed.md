@@ -17,6 +17,8 @@ trimmed too, and no test passes a padded one (2026-10-09).
 
 **Status:** resolved
 
+**Resolved by:** [PR #142](https://github.com/luisd57/therapy-app/pull/142)
+
 - [x] An Address created with a padded postal code returns it without the padding
 - [x] An Address created with a padded state returns it without the padding
 - [x] A one-file Infection run no longer reports the two rows as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead
