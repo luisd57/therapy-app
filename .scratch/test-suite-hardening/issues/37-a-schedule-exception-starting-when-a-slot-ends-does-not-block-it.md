@@ -20,6 +20,8 @@ with it, and the Therapist loses a Slot they never closed.
 
 **Status:** resolved
 
+**Resolved by:** [PR #141](https://github.com/luisd57/therapy-app/pull/141)
+
 - [x] A Schedule Exception starting at the Instant a Slot ends does not overlap that Slot
 - [x] The same exception starting one minute earlier does overlap it
 - [x] A one-file Infection run no longer reports the row as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead
