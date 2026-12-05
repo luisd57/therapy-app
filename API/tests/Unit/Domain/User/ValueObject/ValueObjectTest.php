@@ -188,6 +188,18 @@ final class ValueObjectTest extends TestCase
         $this->assertSame('USA', $address->getCountry());
     }
 
+    public function testAddressTrimsPostalCode(): void
+    {
+        $address = Address::create('123 Main St', 'Springfield', 'USA', '  62701  ');
+        $this->assertSame('62701', $address->getPostalCode());
+    }
+
+    public function testAddressTrimsState(): void
+    {
+        $address = Address::create('123 Main St', 'Springfield', 'USA', state: '  IL  ');
+        $this->assertSame('IL', $address->getState());
+    }
+
     public function testAddressGetFullAddressWithState(): void
     {
         $address = Address::create('123 Main St', 'Springfield', 'USA', '62701', 'IL');

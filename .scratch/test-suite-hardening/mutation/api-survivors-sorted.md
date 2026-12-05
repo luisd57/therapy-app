@@ -9,12 +9,12 @@ whoever touches the line next. Sorted by hand, so a rerun of the list does not u
 | Date | 2026-10-09 |
 | Sorted from | `api-survivors.md` at `ccfdc24` |
 | Source read at | `339b00e`, squashed into `fd6e403`. `API/src` is the same at all three commits |
-| Kind 1, real gap | 9 |
+| Kind 1, real gap | 7 |
 | Kind 2, harmless | 81 |
 | Kind 3, awkward but real | 9 |
-| Sorted | 99 |
+| Sorted | 97 |
 | Skipped | 0 |
-| Total | 99 |
+| Total | 97 |
 
 The timed-out mutant (`AvailabilityComputer.php` line 108) is not a survivor and is not sorted.
 
@@ -90,6 +90,10 @@ Ticket 37 closed on 2026-12-05. Its Kind 1 LessThan row in `ScheduleException.ph
 Schedule Exception starting at the Instant a Slot ends does not overlap it, and one starting a
 minute earlier does. The row left the total, and that file has no rows left.
 
+Ticket 38 closed on 2026-12-05. Its two Kind 1 UnwrapTrim rows in `Address.php` are killed: an
+Address created with a padded postal code or a padded state returns it without the padding. Both
+left the total, and that file has no rows left.
+
 - **1, real gap**: output or stored state changes through a public seam, on input the system can
   really receive, and an existing test seam can see it.
 - **2, harmless**: equivalent mutant, or it only changes diagnostics or narration (log context,
@@ -97,14 +101,7 @@ minute earlier does. The row left the total, and that file has no rows left.
 - **3, awkward but real**: a true difference that needs input the system does not produce today
   (a second therapist, a race, a config value with a quote in it).
 
-## Kind 1, real gap (9)
-
-### `src/Domain/User/ValueObject/Address.php`
-
-| Line | Mutator | Reason |
-|---|---|---|
-| 54 | UnwrapTrim | Postal code is stored trimmed. No test passes a padded one. |
-| 55 | UnwrapTrim | State is stored trimmed. Same gap. |
+## Kind 1, real gap (7)
 
 ### `src/Infrastructure/Persistence/Doctrine/User/Repository/DoctrineUserRepository.php`
 
