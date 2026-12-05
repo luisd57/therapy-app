@@ -7,7 +7,6 @@ const j = JSON.parse(readFileSync(input, 'utf8'));
 const s = j.stats;
 
 const tickets = [
-  [/Domain\/User\/ValueObject\/Address/, ['38']],
   [/Repository\/DoctrineUserRepository/, ['39']],
   [/Handler\/PatientRequestAppointmentHandler/, ['40']],
   [/Domain\/Appointment\/Exception\/InvalidLockTokenException/, ['41']],
