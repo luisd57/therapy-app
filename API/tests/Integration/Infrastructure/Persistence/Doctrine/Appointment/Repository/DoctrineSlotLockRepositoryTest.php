@@ -96,6 +96,44 @@ final class DoctrineSlotLockRepositoryTest extends IntegrationTestCase
         $this->assertNull($found);
     }
 
+    public function testFindActiveByTimeSlotReturnsOneOfTwoLocksOverlappingTheWindow(): void
+    {
+        $durationMinutes = self::getContainer()->getParameter('app.appointment_duration_minutes');
+
+        // The two locks touch but do not overlap. A candidate straddling the boundary overlaps both.
+        $earlierLock = SlotLock::create(
+            id: SlotLockId::generate(),
+            timeSlot: TimeSlot::create(self::utc('2026-06-02 09:00:00'), $durationMinutes),
+            modality: AppointmentModality::ONLINE,
+            lockToken: 'earlier-token',
+            ttlSeconds: 600,
+            now: self::utc('2026-05-30 08:55:00'),
+        );
+        $this->repository->save($earlierLock);
+
+        $boundary = $earlierLock->getTimeSlot()->getEndTime();
+        $laterLock = SlotLock::create(
+            id: SlotLockId::generate(),
+            timeSlot: TimeSlot::create($boundary, $durationMinutes),
+            modality: AppointmentModality::IN_PERSON,
+            lockToken: 'later-token',
+            ttlSeconds: 600,
+            now: self::utc('2026-05-30 08:55:00'),
+        );
+        $this->repository->save($laterLock);
+
+        $found = $this->repository->findActiveByTimeSlot(
+            $boundary->modify('-1 minute'),
+            $boundary->modify('+1 minute'),
+        );
+
+        $this->assertNotNull($found);
+        $this->assertContains(
+            $found->getId()->getValue(),
+            [$earlierLock->getId()->getValue(), $laterLock->getId()->getValue()],
+        );
+    }
+
     public function testDeleteExpiredRemovesOnlyExpiredLocks(): void
     {
         $activeLock = SlotLock::create(

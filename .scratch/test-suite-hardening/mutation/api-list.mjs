@@ -6,9 +6,7 @@ if (!wallTime) throw new Error('Usage: node <script> <input.json> <output.md> <d
 const j = JSON.parse(readFileSync(input, 'utf8'));
 const s = j.stats;
 
-const tickets = [
-  [/Repository\/DoctrineSlotLockRepository/, ['44']],
-];
+const tickets = [];
 const ticketsFor = (f) => tickets.filter(([re]) => re.test(f)).flatMap(([, t]) => t);
 
 const rel = (p) => p.replace(/.*\/src\//, 'src/');
