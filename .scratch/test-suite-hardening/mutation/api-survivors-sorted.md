@@ -107,8 +107,8 @@ and that file has no rows left.
 
 Ticket 41 closed on 2026-12-06. Its Kind 1 MethodCallRemoval row in
 `InvalidLockTokenException.php` is killed: a public Appointment request with a lock token no Slot
-Lock holds gets a 400 with code INVALID_LOCK_TOKEN and its message, and so does a Patient's. The
-row left the total, and that file has no rows left.
+Lock holds gets a 400 with code `INVALID_LOCK_TOKEN` and its message, and a Patient's gets the
+same status and code. The row left the total, and that file has no rows left.
 
 - **1, real gap**: output or stored state changes through a public seam, on input the system can
   really receive, and an existing test seam can see it.

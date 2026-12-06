@@ -200,7 +200,7 @@ final class PatientAppointmentControllerTest extends ApiTestCase
 
     // ── Invalid lock token ────────────────────────────────────────────
 
-    public function testRequestAppointmentRefusesALockTokenNoSlotLockHolds(): void
+    public function testRequestAppointmentReturns400WhenNoSlotLockHoldsTheToken(): void
     {
         $this->createTherapistWithSchedule();
         $patientToken = $this->createPatientWithProfileAndGetToken();

@@ -160,7 +160,7 @@ final class RequestAppointmentControllerTest extends ApiTestCase
         $this->assertSame(['lock_token' => 'Lock token must be a string'], Json::at($this->getResponseData(), 'error', 'details'));
     }
 
-    public function testRequestAppointmentRefusesALockTokenNoSlotLockHolds(): void
+    public function testRequestAppointmentReturns400WhenNoSlotLockHoldsTheToken(): void
     {
         $this->createTherapistWithSchedule();
 
