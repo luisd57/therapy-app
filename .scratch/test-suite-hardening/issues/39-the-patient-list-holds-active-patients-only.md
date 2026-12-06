@@ -26,6 +26,7 @@ in `.scratch/test-suite-hardening/mutation/api-survivors-sorted.md` as sorted
 **Blocked by:** None - can start immediately.
 
 **Status:** resolved
+**Resolved by:** [PR #143](https://github.com/luisd57/therapy-app/pull/143)
 
 - [x] With two active Patients and one inactive Patient stored, the list holds the two active ones and not the inactive one
 - [x] The total reported with that list is 2
