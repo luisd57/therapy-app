@@ -201,7 +201,7 @@ final class PatientRequestAppointmentHandlerTest extends TestCase
     public function testTheRequesterTimezoneOnTheRequestBeatsTheProfileTimezone(): void
     {
         // A travelling Patient: profile says Madrid, the request says Tokyo. Neither is the
-        // Practice Timezone (America/Caracas), so no fallback can produce Tokyo.
+        // Practice Timezone, so no fallback can produce Tokyo.
         $patient = $this->createPatientWithCompleteProfile(Timezone::fromString('Europe/Madrid'));
 
         $this->userRepository

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Infrastructure\Http\Controller\Appointment;
 
 use App\Domain\User\Repository\UserRepositoryInterface;
+use App\Domain\User\ValueObject\Email;
+use App\Domain\User\ValueObject\Timezone;
 use App\Tests\Helper\ApiTestCase;
 use App\Tests\Helper\DomainTestHelper;
 use App\Tests\Helper\Json;
@@ -66,6 +68,42 @@ final class PatientAppointmentControllerTest extends ApiTestCase
         $this->assertSame('REQUESTED', Json::at($data, 'data', 'appointment', 'status'));
         $this->assertSame('ONLINE', Json::at($data, 'data', 'appointment', 'modality'));
         $this->assertNotNull(Json::at($data, 'data', 'appointment', 'patient_id'));
+    }
+
+    public function testTheAppointmentStoresTheRequesterTimezoneOverTheProfileTimezone(): void
+    {
+        $therapistToken = $this->createTherapistAndGetToken();
+        $this->jsonRequest('POST', '/api/therapist/schedule', [
+            'day_of_week' => 1,
+            'start_time' => '08:00',
+            'end_time' => '18:00',
+            'supports_online' => true,
+            'supports_in_person' => true,
+        ], $therapistToken);
+        $this->assertResponseStatusCodeSame(201);
+
+        $patientToken = $this->createPatientWithProfileAndGetToken();
+        // The profile endpoint takes no timezone, so the profile zone goes in through the repository.
+        $userRepo = self::getContainer()->get(UserRepositoryInterface::class);
+        $patient = $userRepo->findByEmail(Email::fromString('patient@test.com'));
+        $this->assertNotNull($patient);
+        $patient->updateProfile(null, null, new \DateTimeImmutable('2026-05-30T09:00:00+00:00'), Timezone::fromString('Europe/Madrid'));
+        $userRepo->save($patient);
+
+        // A travelling Patient: profile says Madrid, the request says Tokyo. Neither is the
+        // Practice Timezone, so no fallback can produce Tokyo.
+        $this->jsonRequest('POST', '/api/patient/appointments', [
+            'slot_start_time' => '2026-06-01T09:30:00-04:00',
+            'modality' => 'ONLINE',
+            'timezone' => 'Asia/Tokyo',
+        ], $patientToken);
+        $this->assertResponseStatusCodeSame(201);
+        $appointmentId = Json::stringAt($this->getResponseData(), 'data', 'appointment', 'id');
+
+        $this->jsonRequest('GET', '/api/therapist/appointments/' . $appointmentId, [], $therapistToken);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Asia/Tokyo', Json::at($this->getResponseData(), 'data', 'appointment', 'requester_timezone'));
     }
 
     // ── Validation errors ─────────────────────────────────────────────

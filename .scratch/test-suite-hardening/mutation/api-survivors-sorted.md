@@ -101,8 +101,9 @@ the two active ones only and reports a total of 2. Both left the total, and that
 left.
 
 Ticket 40 closed on 2026-12-06. Its Kind 1 Coalesce row in `PatientRequestAppointmentHandler.php`
-is killed: a Patient whose profile holds Europe/Madrid requests with Asia/Tokyo, and Asia/Tokyo is
-what reaches the request service. The row left the total, and that file has no rows left.
+is killed: a Patient whose profile holds Europe/Madrid requests with Asia/Tokyo, and the stored
+Appointment reads back Asia/Tokyo through the Therapist's appointment view. The row left the total,
+and that file has no rows left.
 
 - **1, real gap**: output or stored state changes through a public seam, on input the system can
   really receive, and an existing test seam can see it.
