@@ -97,6 +97,7 @@ final class DomainTestHelper
         string $email = 'patient@example.com',
         string $fullName = 'Test Patient',
         string $hashedPassword = 'hashed_password_123',
+        ?Timezone $timezone = null,
     ): User {
         $userId = $id ?? UserId::generate();
         $now = new DateTimeImmutable();
@@ -113,6 +114,7 @@ final class DomainTestHelper
             createdAt: $now,
             activatedAt: $now,
             updatedAt: $now,
+            timezone: $timezone,
         );
     }
 
