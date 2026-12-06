@@ -7,7 +7,6 @@ const j = JSON.parse(readFileSync(input, 'utf8'));
 const s = j.stats;
 
 const tickets = [
-  [/Email\/Appointment\/RenderedTime/, ['43']],
   [/Repository\/DoctrineSlotLockRepository/, ['44']],
 ];
 const ticketsFor = (f) => tickets.filter(([re]) => re.test(f)).flatMap(([, t]) => t);

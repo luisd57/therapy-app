@@ -122,6 +122,24 @@ final class EmailRenderingTest extends TestCase
         $this->assertStringNotContainsString('2:30 PM', $html);
     }
 
+    public function testRequestAcknowledgmentLabelsMultiWordCityWithSpaces(): void
+    {
+        $sender = $this->appointmentSender();
+
+        $sender->sendRequestAcknowledgment(
+            Email::fromString('requester@example.com'),
+            'John Smith',
+            self::instant(),
+            AppointmentModality::ONLINE,
+            Timezone::fromString('America/New_York'),
+        );
+
+        $this->assertNotNull($this->sentEmail);
+        $html = $this->htmlBody();
+        $this->assertStringContainsString('10:30 AM (New York)', $html);
+        $this->assertStringNotContainsString('New_York', $html);
+    }
+
     public function testRequestAcknowledgmentFallsBackToPracticeZoneWithoutRequesterZone(): void
     {
         $sender = $this->appointmentSender();

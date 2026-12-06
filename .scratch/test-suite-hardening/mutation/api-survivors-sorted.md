@@ -9,12 +9,12 @@ whoever touches the line next. Sorted by hand, so a rerun of the list does not u
 | Date | 2026-10-09 |
 | Sorted from | `api-survivors.md` at `ccfdc24` |
 | Source read at | `339b00e`, squashed into `fd6e403`. `API/src` is the same at all three commits |
-| Kind 1, real gap | 2 |
+| Kind 1, real gap | 1 |
 | Kind 2, harmless | 81 |
 | Kind 3, awkward but real | 9 |
-| Sorted | 92 |
+| Sorted | 91 |
 | Skipped | 0 |
-| Total | 92 |
+| Total | 91 |
 
 The timed-out mutant (`AvailabilityComputer.php` line 108) is not a survivor and is not sorted.
 
@@ -114,6 +114,10 @@ Ticket 42 closed on 2026-12-06. Its Kind 1 NotIdentical row in `User.php` is kil
 update carrying Asia/Tokyo stores it, and a phone-only update leaves a stored Europe/Madrid in
 place. The row left the total, and that file has no rows left.
 
+Ticket 43 closed on 2026-12-06. Its Kind 1 UnwrapStrReplace row in `RenderedTime.php` is killed:
+a request acknowledgment to a Requester in America/New_York labels the time "New York", with no
+underscore. The row left the total, and that file has no rows left.
+
 - **1, real gap**: output or stored state changes through a public seam, on input the system can
   really receive, and an existing test seam can see it.
 - **2, harmless**: equivalent mutant, or it only changes diagnostics or narration (log context,
@@ -121,13 +125,7 @@ place. The row left the total, and that file has no rows left.
 - **3, awkward but real**: a true difference that needs input the system does not produce today
   (a second therapist, a race, a config value with a quote in it).
 
-## Kind 1, real gap (2)
-
-### `src/Infrastructure/Email/Appointment/RenderedTime.php`
-
-| Line | Mutator | Reason |
-|---|---|---|
-| 39 | UnwrapStrReplace | A zone like America/New_York must render as "New York". No test uses a zone with an underscore. |
+## Kind 1, real gap (1)
 
 ### `src/Infrastructure/Persistence/Doctrine/Appointment/Repository/DoctrineSlotLockRepository.php`
 
