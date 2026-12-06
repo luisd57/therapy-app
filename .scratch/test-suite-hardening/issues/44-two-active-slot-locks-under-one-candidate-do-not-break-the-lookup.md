@@ -26,6 +26,7 @@ in `.scratch/test-suite-hardening/mutation/api-survivors-sorted.md` as sorted
 **Blocked by:** None - can start immediately.
 
 **Status:** resolved
+**Resolved by:** [PR #150](https://github.com/luisd57/therapy-app/pull/150)
 
 - [x] With two active Slot Locks that do not overlap each other, a lookup over a window overlapping both returns one of them and does not throw
 - [x] The test does not depend on which of the two comes back
