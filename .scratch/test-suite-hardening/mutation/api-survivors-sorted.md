@@ -9,12 +9,12 @@ whoever touches the line next. Sorted by hand, so a rerun of the list does not u
 | Date | 2026-10-09 |
 | Sorted from | `api-survivors.md` at `ccfdc24` |
 | Source read at | `339b00e`, squashed into `fd6e403`. `API/src` is the same at all three commits |
-| Kind 1, real gap | 4 |
+| Kind 1, real gap | 3 |
 | Kind 2, harmless | 81 |
 | Kind 3, awkward but real | 9 |
-| Sorted | 94 |
+| Sorted | 93 |
 | Skipped | 0 |
-| Total | 94 |
+| Total | 93 |
 
 The timed-out mutant (`AvailabilityComputer.php` line 108) is not a survivor and is not sorted.
 
@@ -105,6 +105,11 @@ is killed: a Patient whose profile holds Europe/Madrid requests with Asia/Tokyo,
 Appointment reads back Asia/Tokyo through the Therapist's appointment view. The row left the total,
 and that file has no rows left.
 
+Ticket 41 closed on 2026-12-06. Its Kind 1 MethodCallRemoval row in
+`InvalidLockTokenException.php` is killed: a public Appointment request with a lock token no Slot
+Lock holds gets a 400 with code `INVALID_LOCK_TOKEN` and its message, and a Patient's gets the
+same status and code. The row left the total, and that file has no rows left.
+
 - **1, real gap**: output or stored state changes through a public seam, on input the system can
   really receive, and an existing test seam can see it.
 - **2, harmless**: equivalent mutant, or it only changes diagnostics or narration (log context,
@@ -112,13 +117,7 @@ and that file has no rows left.
 - **3, awkward but real**: a true difference that needs input the system does not produce today
   (a second therapist, a race, a config value with a quote in it).
 
-## Kind 1, real gap (4)
-
-### `src/Domain/Appointment/Exception/InvalidLockTokenException.php`
-
-| Line | Mutator | Reason |
-|---|---|---|
-| 13 | MethodCallRemoval | Message and INVALID_LOCK_TOKEN are unpinned. No HTTP test sends a bad lock token, and the one unit test expects only the class. Under the mutant getErrorCode() reads an unset property, so the 400 would become a 500 (deduced, not run). |
+## Kind 1, real gap (3)
 
 ### `src/Domain/User/Entity/User.php`
 
