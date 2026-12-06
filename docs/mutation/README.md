@@ -14,7 +14,7 @@ Needs the per-worker test databases first (`.claude/rules/dev-gotchas.md`).
 ```bash
 docker compose exec -T php vendor/bin/infection --threads=8 --only-covering-test-cases
 docker compose exec -T php cat var/infection/infection.json > /tmp/infection.json
-node .scratch/test-suite-hardening/mutation/api-list.mjs /tmp/infection.json .scratch/test-suite-hardening/mutation/api-survivors.md <date> "<wall time>"
+node docs/mutation/api-list.mjs /tmp/infection.json docs/mutation/api-survivors.md <date> "<wall time>"
 ```
 
 The commands are for Git Bash. `/tmp` does not resolve in PowerShell.
@@ -27,13 +27,13 @@ then adds a paragraph saying so.
 
 ```bash
 cd landing && npm run mutation
-node ../.scratch/test-suite-hardening/mutation/landing-list.mjs reports/mutation/mutation.json ../.scratch/test-suite-hardening/mutation/landing-survivors.md <date> "<wall time>"
+node ../docs/mutation/landing-list.mjs reports/mutation/mutation.json ../docs/mutation/landing-survivors.md <date> "<wall time>"
 ```
 
 ## Update by hand before a rerun
 
 - The `tickets` table at the top of `api-list.mjs`. It maps a source path to the open ticket
-  covering it. A ticket leaves the table when it closes (`/done`).
+  covering it. Empty since the hardening arc closed.
 - The literal header rows: Tool, Tree, Command and Config in `api-list.mjs`, and Tool, Command and
   Mutated in `landing-list.mjs`.
 - The "No ticket covers these two files" sentence in `landing-list.mjs`, if a ticket now does.

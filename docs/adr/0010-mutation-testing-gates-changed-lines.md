@@ -124,7 +124,7 @@ Measured 2026-10-08 with Infection 0.35.6, after tickets 02, 04, 13 and 18:
 | Covered MSI | 87.45% |
 
 This figure describes the tree. It is not the gate. The lists are in
-`.scratch/test-suite-hardening/mutation/`.
+`docs/mutation/`.
 
 Two full runs that day agreed mutant for mutant, apart from the changes made between them. Five of
 the 164 are an artefact: the `getSubscribedEvents()` lines of the two HTTP subscribers are covered

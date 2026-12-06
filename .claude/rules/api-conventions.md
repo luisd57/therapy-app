@@ -65,7 +65,8 @@ existing name, so `PatientAppointmentController` is not a breach.
 - CI mutates the `src/` lines a pull request changes and fails on any survivor (ADR-0010). Kill it with a test on behaviour, or put `// @infection-ignore-all <reason>` on the statement.
 - The comment covers the whole statement, nested block included. On an `if` it also drops the mutants inside the braces, so put it on the smallest statement that holds the survivor.
 - The ignore is for a mutant no test should kill (a log context key). Never for one that is only awkward to reach, and never without the reason.
-- Touching an old line brings its old survivors into the diff. Check the line in `.scratch/test-suite-hardening/mutation/api-survivors.md` first.
+- Touching an old line brings its old survivors into the diff. Check the line in `docs/mutation/api-survivors-sorted.md` first. `api-survivors.md` is the generated list from 2026-10-08 and still shows rows killed since.
+- Prove a test kills a mutant with Edit: flip the `src/` line, run the test red, Edit it back. A shell edit plus `git checkout --` is denied in auto mode.
 
 ## API Responses
 - Use `ApiResponseTrait` for consistent envelope format
