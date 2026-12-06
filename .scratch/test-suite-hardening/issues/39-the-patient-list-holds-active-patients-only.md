@@ -1,5 +1,7 @@
 # 39 - The Patient list holds active Patients only
 
+> Frozen record, resolved 2026-12-06.
+
 **What to build:** a test that fails when the Therapist's Patient list shows
 an inactive Patient, leaves out an active one, or reports a total that
 disagrees with the list.
@@ -23,8 +25,9 @@ in `.scratch/test-suite-hardening/mutation/api-survivors-sorted.md` as sorted
 
 **Blocked by:** None - can start immediately.
 
-**Status:** ready-for-agent
+**Status:** resolved
+**Resolved by:** [PR #143](https://github.com/luisd57/therapy-app/pull/143)
 
-- [ ] With two active Patients and one inactive Patient stored, the list holds the two active ones and not the inactive one
-- [ ] The total reported with that list is 2
-- [ ] A one-file Infection run no longer reports the two rows as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead
+- [x] With two active Patients and one inactive Patient stored, the list holds the two active ones and not the inactive one
+- [x] The total reported with that list is 2
+- [x] A one-file Infection run no longer reports the two rows as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead

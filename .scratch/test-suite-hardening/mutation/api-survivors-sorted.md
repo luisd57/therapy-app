@@ -9,12 +9,12 @@ whoever touches the line next. Sorted by hand, so a rerun of the list does not u
 | Date | 2026-10-09 |
 | Sorted from | `api-survivors.md` at `ccfdc24` |
 | Source read at | `339b00e`, squashed into `fd6e403`. `API/src` is the same at all three commits |
-| Kind 1, real gap | 7 |
+| Kind 1, real gap | 5 |
 | Kind 2, harmless | 81 |
 | Kind 3, awkward but real | 9 |
-| Sorted | 97 |
+| Sorted | 95 |
 | Skipped | 0 |
-| Total | 97 |
+| Total | 95 |
 
 The timed-out mutant (`AvailabilityComputer.php` line 108) is not a survivor and is not sorted.
 
@@ -95,6 +95,11 @@ Address created with a padded postal code or a padded state returns it without t
 left the total, and that file has no rows left. A whitespace-only postal code or state used to be
 stored as an empty string and is now stored as null, the same as an empty one.
 
+Ticket 39 closed on 2026-12-06. Its two Kind 1 TrueValue rows in `DoctrineUserRepository.php` are
+killed: with two active Patients and one inactive one stored, the Therapist's Patient list holds
+the two active ones only and reports a total of 2. Both left the total, and that file has no rows
+left.
+
 - **1, real gap**: output or stored state changes through a public seam, on input the system can
   really receive, and an existing test seam can see it.
 - **2, harmless**: equivalent mutant, or it only changes diagnostics or narration (log context,
@@ -102,14 +107,7 @@ stored as an empty string and is now stored as null, the same as an empty one.
 - **3, awkward but real**: a true difference that needs input the system does not produce today
   (a second therapist, a race, a config value with a quote in it).
 
-## Kind 1, real gap (7)
-
-### `src/Infrastructure/Persistence/Doctrine/User/Repository/DoctrineUserRepository.php`
-
-| Line | Mutator | Reason |
-|---|---|---|
-| 87 | TrueValue | The patient list would return only inactive patients. No test seeds a patient and reads the list. ListPatientsControllerTest checks shape and paging only. |
-| 103 | TrueValue | Same for the total. |
+## Kind 1, real gap (5)
 
 ### `src/Application/Appointment/Handler/PatientRequestAppointmentHandler.php`
 
