@@ -23,8 +23,8 @@ assertion is on the HTTP response, which 17 does not change.
 
 **Blocked by:** None - can start immediately.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] A public Appointment request with a lock token no Slot Lock holds gets a 400, with the body asserted whole: envelope, code `INVALID_LOCK_TOKEN` and message
-- [ ] The same request from a logged-in Patient gets the same status and code
-- [ ] A one-file Infection run no longer reports the row as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead
+- [x] A public Appointment request with a lock token no Slot Lock holds gets a 400, with the body asserted whole: envelope, code `INVALID_LOCK_TOKEN` and message
+- [x] The same request from a logged-in Patient gets the same status and code
+- [x] A one-file Infection run no longer reports the row as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead

@@ -160,6 +160,31 @@ final class RequestAppointmentControllerTest extends ApiTestCase
         $this->assertSame(['lock_token' => 'Lock token must be a string'], Json::at($this->getResponseData(), 'error', 'details'));
     }
 
+    public function testRequestAppointmentRefusesALockTokenNoSlotLockHolds(): void
+    {
+        $this->createTherapistWithSchedule();
+
+        $this->jsonRequest('POST', '/api/appointments/request', [
+            'slot_start_time' => '2026-06-01T09:30:00-04:00',
+            'modality' => 'ONLINE',
+            'full_name' => 'John Doe',
+            'phone' => '+1234567890',
+            'email' => 'john@test.com',
+            'city' => 'New York',
+            'country' => 'US',
+            'lock_token' => 'no-such-lock',
+        ]);
+
+        $this->assertResponseStatusCodeSame(400);
+        $this->assertSame([
+            'success' => false,
+            'error' => [
+                'code' => 'INVALID_LOCK_TOKEN',
+                'message' => 'The slot lock token is invalid or has expired.',
+            ],
+        ], $this->getResponseData());
+    }
+
     public function testRequestAppointmentReturns409WhenSlotNotAvailable(): void
     {
         // Create therapist but no schedule, so no slots are available

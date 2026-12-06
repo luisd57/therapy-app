@@ -198,6 +198,23 @@ final class PatientAppointmentControllerTest extends ApiTestCase
         $this->assertFalse($data['success']);
     }
 
+    // ── Invalid lock token ────────────────────────────────────────────
+
+    public function testRequestAppointmentRefusesALockTokenNoSlotLockHolds(): void
+    {
+        $this->createTherapistWithSchedule();
+        $patientToken = $this->createPatientWithProfileAndGetToken();
+
+        $this->jsonRequest('POST', '/api/patient/appointments', [
+            'slot_start_time' => '2026-06-01T09:30:00-04:00',
+            'modality' => 'ONLINE',
+            'lock_token' => 'no-such-lock',
+        ], $patientToken);
+
+        $this->assertResponseStatusCodeSame(400);
+        $this->assertSame('INVALID_LOCK_TOKEN', Json::at($this->getResponseData(), 'error', 'code'));
+    }
+
     // ── Authentication ────────────────────────────────────────────────
 
     public function testRequestAppointmentReturns401WithoutToken(): void
