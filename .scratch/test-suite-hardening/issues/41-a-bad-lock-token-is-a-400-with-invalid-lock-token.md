@@ -1,5 +1,7 @@
 # 41 - A bad lock token is a 400 with INVALID_LOCK_TOKEN
 
+> Frozen record, resolved 2026-12-06.
+
 **What to build:** tests that fail when an Appointment request carrying a Slot
 Lock token the API does not accept stops answering 400 with the code
 `INVALID_LOCK_TOKEN`.
@@ -24,6 +26,7 @@ assertion is on the HTTP response, which 17 does not change.
 **Blocked by:** None - can start immediately.
 
 **Status:** resolved
+**Resolved by:** [PR #145](https://github.com/luisd57/therapy-app/pull/145)
 
 - [x] A public Appointment request with a lock token no Slot Lock holds gets a 400, with the body asserted whole: envelope, code `INVALID_LOCK_TOKEN` and message
 - [x] The same request from a logged-in Patient gets the same status and code
