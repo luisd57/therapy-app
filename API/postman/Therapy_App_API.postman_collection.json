@@ -1986,7 +1986,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"INVALID_LOCK_TOKEN\",\n    \"message\": \"The provided lock token is invalid or has expired.\"\n  }\n}"
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"INVALID_LOCK_TOKEN\",\n    \"message\": \"The slot lock token is invalid or has expired.\"\n  }\n}"
             }
           ]
         },
@@ -2238,7 +2238,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"INVALID_LOCK_TOKEN\",\n    \"message\": \"The provided lock token is invalid or has expired.\"\n  }\n}"
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"INVALID_LOCK_TOKEN\",\n    \"message\": \"The slot lock token is invalid or has expired.\"\n  }\n}"
             }
           ]
         }
