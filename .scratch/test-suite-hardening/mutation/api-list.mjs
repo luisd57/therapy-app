@@ -7,7 +7,6 @@ const j = JSON.parse(readFileSync(input, 'utf8'));
 const s = j.stats;
 
 const tickets = [
-  [/Domain\/User\/Entity\/User\.php/, ['42']],
   [/Email\/Appointment\/RenderedTime/, ['43']],
   [/Repository\/DoctrineSlotLockRepository/, ['44']],
 ];
