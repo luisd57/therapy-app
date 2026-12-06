@@ -100,7 +100,8 @@ final class DoctrineSlotLockRepositoryTest extends IntegrationTestCase
     {
         $durationMinutes = self::getContainer()->getParameter('app.appointment_duration_minutes');
 
-        // The two locks touch but do not overlap. A candidate straddling the boundary overlaps both.
+        // A minute apart, so the locks do not touch. A session-long window from a minute before
+        // the first ends reaches past the second's start.
         $earlierLock = SlotLock::create(
             id: SlotLockId::generate(),
             timeSlot: TimeSlot::create(self::utc('2026-06-02 09:00:00'), $durationMinutes),
@@ -111,10 +112,10 @@ final class DoctrineSlotLockRepositoryTest extends IntegrationTestCase
         );
         $this->repository->save($earlierLock);
 
-        $boundary = $earlierLock->getTimeSlot()->getEndTime();
+        $earlierEnd = $earlierLock->getTimeSlot()->getEndTime();
         $laterLock = SlotLock::create(
             id: SlotLockId::generate(),
-            timeSlot: TimeSlot::create($boundary, $durationMinutes),
+            timeSlot: TimeSlot::create($earlierEnd->modify('+1 minute'), $durationMinutes),
             modality: AppointmentModality::IN_PERSON,
             lockToken: 'later-token',
             ttlSeconds: 600,
@@ -122,10 +123,8 @@ final class DoctrineSlotLockRepositoryTest extends IntegrationTestCase
         );
         $this->repository->save($laterLock);
 
-        $found = $this->repository->findActiveByTimeSlot(
-            $boundary->modify('-1 minute'),
-            $boundary->modify('+1 minute'),
-        );
+        $window = TimeSlot::create($earlierEnd->modify('-1 minute'), $durationMinutes);
+        $found = $this->repository->findActiveByTimeSlot($window->getStartTime(), $window->getEndTime());
 
         $this->assertNotNull($found);
         $this->assertContains(

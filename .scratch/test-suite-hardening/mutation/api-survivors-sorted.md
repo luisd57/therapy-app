@@ -119,8 +119,8 @@ a request acknowledgment to a Requester in America/New_York labels the time "New
 underscore. The row left the total, and that file has no rows left.
 
 Ticket 44 closed on 2026-12-06. Its Kind 1 IncrementInteger row in
-`DoctrineSlotLockRepository.php` is killed: two active Slot Locks that touch but do not overlap,
-and a lookup over a window straddling both returns one of them instead of throwing. The row left
+`DoctrineSlotLockRepository.php` is killed: two active Slot Locks a minute apart, and a lookup
+over a session-long window overlapping both returns one of them instead of throwing. The row left
 the total, and that file has no rows left.
 
 - **1, real gap**: output or stored state changes through a public seam, on input the system can
