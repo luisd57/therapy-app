@@ -1,5 +1,7 @@
 # 39 - The Patient list holds active Patients only
 
+> Frozen record, resolved 2026-12-06.
+
 **What to build:** a test that fails when the Therapist's Patient list shows
 an inactive Patient, leaves out an active one, or reports a total that
 disagrees with the list.
