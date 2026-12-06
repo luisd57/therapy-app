@@ -25,13 +25,17 @@ final class RequestAppointmentControllerTest extends ApiTestCase
         $this->freezeClock('2026-05-30 09:00:00');
     }
 
-    public function testRequestAppointmentReturns201(): void
+    /**
+     * A valid request for an offered Slot, with the given fields replaced or added.
+     *
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
+    private function requestBody(array $overrides = []): array
     {
-        $this->createTherapistWithSchedule();
-
         // 09:30 Caracas (13:30 UTC) is an offered start: 08:00 plus a multiple of the
         // 30-minute increment, and a full session still fits before 18:00.
-        $this->jsonRequest('POST', '/api/appointments/request', [
+        return array_merge([
             'slot_start_time' => '2026-06-01T09:30:00-04:00',
             'modality' => 'ONLINE',
             'full_name' => 'John Doe',
@@ -39,7 +43,14 @@ final class RequestAppointmentControllerTest extends ApiTestCase
             'email' => 'john@test.com',
             'city' => 'New York',
             'country' => 'US',
-        ]);
+        ], $overrides);
+    }
+
+    public function testRequestAppointmentReturns201(): void
+    {
+        $this->createTherapistWithSchedule();
+
+        $this->jsonRequest('POST', '/api/appointments/request', $this->requestBody());
 
         $this->assertResponseStatusCodeSame(201);
         $data = $this->getResponseData();
@@ -59,15 +70,7 @@ final class RequestAppointmentControllerTest extends ApiTestCase
     {
         $this->createTherapistWithSchedule();
 
-        $this->jsonRequest('POST', '/api/appointments/request', [
-            'slot_start_time' => '2026-06-01T09:30:00-04:00',
-            'modality' => 'ONLINE',
-            'full_name' => 'John Doe',
-            'phone' => '+1234567890',
-            'email' => $email,
-            'city' => 'New York',
-            'country' => 'US',
-        ]);
+        $this->jsonRequest('POST', '/api/appointments/request', $this->requestBody(['email' => $email]));
 
         $this->assertResponseStatusCodeSame(422);
         $this->assertSame('Invalid email format', Json::at($this->getResponseData(), 'error', 'details', 'email'));
@@ -78,15 +81,7 @@ final class RequestAppointmentControllerTest extends ApiTestCase
         $this->createTherapistWithSchedule();
         $durationMinutes = self::getContainer()->getParameter('app.appointment_duration_minutes');
 
-        $this->jsonRequest('POST', '/api/appointments/request', [
-            'slot_start_time' => '2026-06-01T09:30:00-04:00',
-            'modality' => 'ONLINE',
-            'full_name' => 'John Doe',
-            'phone' => '+1234567890',
-            'email' => 'john@test.com',
-            'city' => 'New York',
-            'country' => 'US',
-        ]);
+        $this->jsonRequest('POST', '/api/appointments/request', $this->requestBody());
 
         $this->assertResponseStatusCodeSame(201);
         // Read, never repeated, so this holds when the session length is retuned.
@@ -127,15 +122,7 @@ final class RequestAppointmentControllerTest extends ApiTestCase
     {
         $this->createTherapistWithSchedule();
 
-        $this->jsonRequest('POST', '/api/appointments/request', [
-            'slot_start_time' => '2026-06-01T09:30:00-04:00',
-            'modality' => 'ONLINE',
-            'full_name' => 'John Doe',
-            'phone' => 1234567890,
-            'email' => 'john@test.com',
-            'city' => 'New York',
-            'country' => 'US',
-        ]);
+        $this->jsonRequest('POST', '/api/appointments/request', $this->requestBody(['phone' => 1234567890]));
 
         $this->assertResponseStatusCodeSame(422);
         $this->assertSame(['phone' => 'Phone number is required'], Json::at($this->getResponseData(), 'error', 'details'));
@@ -145,16 +132,7 @@ final class RequestAppointmentControllerTest extends ApiTestCase
     {
         $this->createTherapistWithSchedule();
 
-        $this->jsonRequest('POST', '/api/appointments/request', [
-            'slot_start_time' => '2026-06-01T09:30:00-04:00',
-            'modality' => 'ONLINE',
-            'full_name' => 'John Doe',
-            'phone' => '+1234567890',
-            'email' => 'john@test.com',
-            'city' => 'New York',
-            'country' => 'US',
-            'lock_token' => 42,
-        ]);
+        $this->jsonRequest('POST', '/api/appointments/request', $this->requestBody(['lock_token' => 42]));
 
         $this->assertResponseStatusCodeSame(422);
         $this->assertSame(['lock_token' => 'Lock token must be a string'], Json::at($this->getResponseData(), 'error', 'details'));
@@ -164,16 +142,7 @@ final class RequestAppointmentControllerTest extends ApiTestCase
     {
         $this->createTherapistWithSchedule();
 
-        $this->jsonRequest('POST', '/api/appointments/request', [
-            'slot_start_time' => '2026-06-01T09:30:00-04:00',
-            'modality' => 'ONLINE',
-            'full_name' => 'John Doe',
-            'phone' => '+1234567890',
-            'email' => 'john@test.com',
-            'city' => 'New York',
-            'country' => 'US',
-            'lock_token' => 'no-such-lock',
-        ]);
+        $this->jsonRequest('POST', '/api/appointments/request', $this->requestBody(['lock_token' => 'no-such-lock']));
 
         $this->assertResponseStatusCodeSame(400);
         $this->assertSame([
@@ -192,15 +161,9 @@ final class RequestAppointmentControllerTest extends ApiTestCase
         $therapist = DomainTestHelper::createTherapist();
         $userRepo->save($therapist);
 
-        $this->jsonRequest('POST', '/api/appointments/request', [
+        $this->jsonRequest('POST', '/api/appointments/request', $this->requestBody([
             'slot_start_time' => '2026-06-01T10:00:00-04:00',
-            'modality' => 'ONLINE',
-            'full_name' => 'John Doe',
-            'phone' => '+1234567890',
-            'email' => 'john@test.com',
-            'city' => 'New York',
-            'country' => 'US',
-        ]);
+        ]));
 
         $this->assertResponseStatusCodeSame(409);
         $data = $this->getResponseData();
@@ -234,17 +197,10 @@ final class RequestAppointmentControllerTest extends ApiTestCase
     {
         $this->createTherapistWithSchedule();
 
-        $this->jsonRequest('POST', '/api/appointments/request', [
-            'slot_start_time' => '2026-06-01T09:30:00-04:00',
-            'modality' => 'ONLINE',
-            'full_name' => 'Ana Torres',
-            'phone' => '+34600000000',
-            'email' => 'ana@test.com',
-            'city' => 'Madrid',
-            'country' => 'ES',
+        $this->jsonRequest('POST', '/api/appointments/request', $this->requestBody([
             // Carries no daylight-saving rules, so it would be wrong half the year.
             'timezone' => '+02:00',
-        ]);
+        ]));
 
         $this->assertResponseStatusCodeSame(422);
         $this->assertArrayHasKey('timezone', Json::arrayAt($this->getResponseData(), 'error', 'details'));
@@ -254,15 +210,9 @@ final class RequestAppointmentControllerTest extends ApiTestCase
     {
         $this->createTherapistWithSchedule();
 
-        $this->jsonRequest('POST', '/api/appointments/request', [
+        $this->jsonRequest('POST', '/api/appointments/request', $this->requestBody([
             'slot_start_time' => '2026-06-01T09:30:00',
-            'modality' => 'ONLINE',
-            'full_name' => 'John Doe',
-            'phone' => '+1234567890',
-            'email' => 'john@test.com',
-            'city' => 'Madrid',
-            'country' => 'ES',
-        ]);
+        ]));
 
         $this->assertResponseStatusCodeSame(422);
         $data = $this->getResponseData();
