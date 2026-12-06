@@ -9,12 +9,12 @@ whoever touches the line next. Sorted by hand, so a rerun of the list does not u
 | Date | 2026-10-09 |
 | Sorted from | `api-survivors.md` at `ccfdc24` |
 | Source read at | `339b00e`, squashed into `fd6e403`. `API/src` is the same at all three commits |
-| Kind 1, real gap | 5 |
+| Kind 1, real gap | 4 |
 | Kind 2, harmless | 81 |
 | Kind 3, awkward but real | 9 |
-| Sorted | 95 |
+| Sorted | 94 |
 | Skipped | 0 |
-| Total | 95 |
+| Total | 94 |
 
 The timed-out mutant (`AvailabilityComputer.php` line 108) is not a survivor and is not sorted.
 
@@ -100,6 +100,10 @@ killed: with two active Patients and one inactive one stored, the Therapist's Pa
 the two active ones only and reports a total of 2. Both left the total, and that file has no rows
 left.
 
+Ticket 40 closed on 2026-12-06. Its Kind 1 Coalesce row in `PatientRequestAppointmentHandler.php`
+is killed: a Patient whose profile holds Europe/Madrid requests with Asia/Tokyo, and Asia/Tokyo is
+what reaches the request service. The row left the total, and that file has no rows left.
+
 - **1, real gap**: output or stored state changes through a public seam, on input the system can
   really receive, and an existing test seam can see it.
 - **2, harmless**: equivalent mutant, or it only changes diagnostics or narration (log context,
@@ -107,13 +111,7 @@ left.
 - **3, awkward but real**: a true difference that needs input the system does not produce today
   (a second therapist, a race, a config value with a quote in it).
 
-## Kind 1, real gap (5)
-
-### `src/Application/Appointment/Handler/PatientRequestAppointmentHandler.php`
-
-| Line | Mutator | Reason |
-|---|---|---|
-| 47 | Coalesce | The Requester Timezone sent with the request must win over the patient's profile timezone. No test sets both. |
+## Kind 1, real gap (4)
 
 ### `src/Domain/Appointment/Exception/InvalidLockTokenException.php`
 
