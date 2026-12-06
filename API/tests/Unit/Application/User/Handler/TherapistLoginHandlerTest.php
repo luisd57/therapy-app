@@ -70,18 +70,10 @@ final class TherapistLoginHandlerTest extends TestCase
 
     public function testInactiveUserThrowsUserNotActive(): void
     {
-        $inactiveTherapist = \App\Domain\User\Entity\User::reconstitute(
-            id: \App\Domain\User\Id\UserId::generate(),
-            email: \App\Domain\User\ValueObject\Email::fromString('inactive@example.com'),
+        $inactiveTherapist = DomainTestHelper::createReconstitutedTherapist(
+            email: 'inactive@example.com',
             fullName: 'Inactive Therapist',
-            role: \App\Domain\User\Enum\UserRole::THERAPIST,
-            password: 'hashed',
-            phone: null,
-            address: null,
             isActive: false,
-            createdAt: new \DateTimeImmutable(),
-            activatedAt: null,
-            updatedAt: new \DateTimeImmutable(),
         );
 
         $this->userRepository->method('findByEmail')->willReturn($inactiveTherapist);
