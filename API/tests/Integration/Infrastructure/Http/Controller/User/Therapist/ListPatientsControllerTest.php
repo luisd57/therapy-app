@@ -44,7 +44,7 @@ final class ListPatientsControllerTest extends ApiTestCase
 
     public function testListPatientsHoldsActivePatientsOnly(): void
     {
-        // Two active against one inactive, so a total counting the inactive one cannot also read 2
+        // Two active and one inactive, so a total that counts the inactive one reads 3, not 2
         $users = self::getContainer()->get(UserRepositoryInterface::class);
         $users->save(DomainTestHelper::createActivePatient(email: 'active-one@test.com'));
         $users->save(DomainTestHelper::createActivePatient(email: 'active-two@test.com'));
