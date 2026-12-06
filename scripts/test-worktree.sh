@@ -18,22 +18,27 @@ project=$(basename "$(dirname "$common_dir")" | tr '[:upper:]' '[:lower:]')
 
 cd "$root"
 
+if ! docker compose -p "$project" ps --status running --services 2>/dev/null | grep -qx postgres; then
+  echo "The $project stack is not running. Start it from the main checkout: docker-compose up -d" >&2
+  exit 1
+fi
+
 # Dotenv::bootEnv() throws without the file, even when the environment holds every variable.
 # Created empty, never read or overwritten. CI does the same.
 [[ -e API/.env ]] || : > API/.env
 
-# docker-compose.ci.yml holds the env vars a developer's gitignored .env supplies.
-# The anonymous volume keeps this run's cache out of the php_var volume therapy_php uses.
-# It mounts root-owned, so root hands it to symfony before the checks run as symfony.
-# The JWT keys it generates are throwaway and gitignored.
+# The -e flags restore CI's test values where docker-compose.ci.yml sets e2e ones, so no mail reaches MailHog.
+# The anonymous volume keeps this run's cache out of php_var, and mounts root-owned.
 MSYS_NO_PATHCONV=1 docker compose -p "$project" -f docker-compose.yml -f docker-compose.ci.yml \
-  run --rm --no-deps -T --user root -v /var/www/html/var php sh -s <<'EOF'
+  run --rm --no-deps -T --user root -v /var/www/html/var \
+  -e APP_ENV=test -e MAILER_DSN=null://null -e APP_FRONTEND_URL=http://localhost:3000 \
+  php sh -s <<'EOF'
 set -e
 chown symfony:symfony /var/www/html/var
 exec su symfony -s /bin/sh -c '
   set -e
   php bin/console lexik:jwt:generate-keypair --skip-if-exists --no-interaction
-  php bin/console cache:warmup --env=test --no-interaction > /dev/null
+  php bin/console cache:warmup --no-interaction > /dev/null
   status=0
   vendor/bin/phpunit || status=1
   vendor/bin/phpstan analyse --memory-limit=1G --no-progress || status=1
