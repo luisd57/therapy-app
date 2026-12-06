@@ -33,7 +33,7 @@ node ../docs/mutation/landing-list.mjs reports/mutation/mutation.json ../docs/mu
 ## Update by hand before a rerun
 
 - The `tickets` table at the top of `api-list.mjs`. It maps a source path to the open ticket
-  covering it. Empty since the hardening arc closed.
+  covering it. Empty since the test-hardening tickets closed.
 - The literal header rows: Tool, Tree, Command and Config in `api-list.mjs`, and Tool, Command and
   Mutated in `landing-list.mjs`.
 - The "No ticket covers these two files" sentence in `landing-list.mjs`, if a ticket now does.

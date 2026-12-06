@@ -10,7 +10,7 @@ git pull --ff-only
 
 gone=$(git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads | awk '$2 == "[gone]" { print $1 }')
 if [[ -z "$gone" ]]; then
-  echo "No local branch has a deleted remote."
+  echo "No local branch has a deleted remote. Branches never pushed are not listed."
 else
   echo "Remote deleted, safe to try git branch -D:"
   echo "$gone"

@@ -32,7 +32,7 @@ process.stdout.write(JSON.stringify({ state: mode === 'open' ? 'OPEN' : 'MERGED'
 
 const GH_DIR = stubGh();
 
-function context(payload, mode = 'merged') {
+function run(payload, mode = 'merged') {
   return new Promise((resolve) => {
     const child = spawn(process.execPath, [HOOK], {
       stdio: ['pipe', 'pipe', 'pipe'],
@@ -41,15 +41,13 @@ function context(payload, mode = 'merged') {
     let out = '';
     child.stdout.on('data', (c) => { out += c; });
     child.on('close', () => {
-      try {
-        resolve(JSON.parse(out).hookSpecificOutput.additionalContext ?? '');
-      } catch { resolve(''); }
+      let text = '';
+      try { text = JSON.parse(out).hookSpecificOutput.additionalContext ?? ''; } catch {}
+      resolve({ verdict: text ? 'NUDGE' : 'QUIET', text });
     });
     child.stdin.end(JSON.stringify(payload));
   });
 }
-
-const run = async (payload, mode) => ((await context(payload, mode)) ? 'NUDGE' : 'QUIET');
 
 const bash = (command) => ({
   tool_name: 'Bash',
@@ -61,7 +59,9 @@ const bash = (command) => ({
 });
 
 const cases = [
-  ['plain merge, PR is MERGED', bash('gh pr merge 76 --squash'), 'merged', 'NUDGE'],
+  // /done ships inside the PR, so after the merge the nudge is about cleanup.
+  ['plain merge, PR is MERGED', bash('gh pr merge 76 --squash'), 'merged', 'NUDGE',
+    ['scripts/sync-main.sh', 'before the merge']],
   ['the exact command that shipped PR #76',
     bash('git checkout main 2>&1 | tail -1 && gh pr merge 76 --squash --delete-branch 2>&1 | tail -4'), 'merged', 'NUDGE'],
   ['merge with a PR url', bash('gh pr merge https://github.com/o/r/pull/76 --squash'), 'merged', 'NUDGE'],
@@ -90,17 +90,11 @@ const cases = [
 
 let bad = 0;
 const started = Date.now();
-for (const [name, payload, mode, want] of cases) {
+for (const [name, payload, mode, want, textHas = []] of cases) {
   const got = await run(payload, mode);
-  const ok = got === want;
+  const ok = got.verdict === want && textHas.every((s) => got.text.includes(s));
   if (!ok) bad++;
-  console.log(`${ok ? 'ok  ' : 'FAIL'}  ${want.padEnd(5)} ${name}${ok ? '' : `  -> got ${got}`}`);
+  console.log(`${ok ? 'ok  ' : 'FAIL'}  ${want.padEnd(5)} ${name}${ok ? '' : `  -> got ${got.verdict}: ${got.text}`}`);
 }
-
-// /done ships inside the PR, so after the merge the nudge is about cleanup.
-const text = await context(bash('gh pr merge 76 --squash'));
-const textOk = text.includes('scripts/sync-main.sh') && text.includes('before the merge');
-if (!textOk) bad++;
-console.log(`${textOk ? 'ok  ' : 'FAIL'}  TEXT  nudge points at sync-main.sh and puts /done before the merge${textOk ? '' : `  -> got ${text}`}`);
 console.log(`\n${bad === 0 ? 'all pass' : `${bad} FAILED`}  (${Date.now() - started}ms)`);
 process.exit(bad === 0 ? 0 : 1);
