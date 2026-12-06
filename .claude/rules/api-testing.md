@@ -64,3 +64,7 @@ docker-compose exec php vendor/bin/phpunit                    # All tests
 docker-compose exec php vendor/bin/phpunit --testsuite=Unit   # Unit only (no DB)
 docker-compose exec php vendor/bin/phpunit --testsuite=Integration
 ```
+
+From a git worktree, run `bash scripts/test-worktree.sh` instead. `therapy_php` mounts the main
+checkout, so `exec` there tests main, not the worktree. The script runs the full suite and PHPStan
+in a one-off container on the worktree, and is the only form the permission allow rule matches.
