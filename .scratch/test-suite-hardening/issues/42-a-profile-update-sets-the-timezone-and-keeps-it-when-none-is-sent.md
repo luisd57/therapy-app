@@ -1,5 +1,7 @@
 # 42 - A profile update sets the timezone, and keeps it when none is sent
 
+> Frozen record, resolved 2026-12-06.
+
 **What to build:** tests that fail when a profile update drops the timezone it
 was given, or wipes the stored one when it was given none.
 
@@ -15,8 +17,8 @@ theirs.
 
 **Blocked by:** None - can start immediately.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] A profile update carrying a timezone stores that timezone
-- [ ] A profile update carrying no timezone leaves a stored timezone in place
-- [ ] A one-file Infection run no longer reports the row as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead
+- [x] A profile update carrying a timezone stores that timezone
+- [x] A profile update carrying no timezone leaves a stored timezone in place
+- [x] A one-file Infection run no longer reports the row as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead
