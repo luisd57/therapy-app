@@ -18,7 +18,8 @@ project=$(basename "$(dirname "$common_dir")" | tr '[:upper:]' '[:lower:]')
 
 cd "$root"
 
-if ! docker compose -p "$project" ps --status running --services 2>/dev/null | grep -qx postgres; then
+running=$(docker compose -p "$project" ps --status running --services)
+if ! grep -qx postgres <<< "$running"; then
   echo "The $project stack is not running. Start it from the main checkout: docker-compose up -d" >&2
   exit 1
 fi
@@ -27,8 +28,8 @@ fi
 # Created empty, never read or overwritten. CI does the same.
 [[ -e API/.env ]] || : > API/.env
 
-# The -e flags restore CI's test values where docker-compose.ci.yml sets e2e ones, so no mail reaches MailHog.
-# The anonymous volume keeps this run's cache out of php_var, and mounts root-owned.
+# -e restores the test values from the env block in .github/workflows/ci.yml where
+# docker-compose.ci.yml sets e2e ones (no mail to MailHog). The var volume skips php_var.
 MSYS_NO_PATHCONV=1 docker compose -p "$project" -f docker-compose.yml -f docker-compose.ci.yml \
   run --rm --no-deps -T --user root -v /var/www/html/var \
   -e APP_ENV=test -e MAILER_DSN=null://null -e APP_FRONTEND_URL=http://localhost:3000 \

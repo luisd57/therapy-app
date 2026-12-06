@@ -14,7 +14,6 @@
       "Bash(git checkout -b:*)",
       "Bash(git checkout main)",
       "Bash(bash scripts/test-worktree.sh)",
-      "PowerShell(bash scripts/test-worktree.sh)",
       "Bash(gh pr view:*)",
       "Bash(gh pr list:*)",
       "mcp__playwright__browser_snapshot",

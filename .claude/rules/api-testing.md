@@ -66,5 +66,6 @@ docker-compose exec php vendor/bin/phpunit --testsuite=Integration
 ```
 
 From a git worktree, run `bash scripts/test-worktree.sh` (exactly that form, the one the allow
-rule matches). It runs the full suite and PHPStan on the worktree. It shares `therapy_db_test`
-with the main checkout, so don't run both at once.
+rule matches) from Git Bash. It runs the full suite and PHPStan on the worktree, but with main's
+`vendor/` and the already-migrated `therapy_db_test`, so a changed `composer.lock` or a new
+migration is not covered. Don't run it while main's suite runs, since they share the database.
