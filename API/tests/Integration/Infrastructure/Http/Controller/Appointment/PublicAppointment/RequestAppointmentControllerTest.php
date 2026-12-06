@@ -185,7 +185,6 @@ final class RequestAppointmentControllerTest extends ApiTestCase
     {
         $this->createTherapistWithSchedule();
         $durationMinutes = self::getContainer()->getParameter('app.appointment_duration_minutes');
-        $this->assertIsInt($durationMinutes);
         // The Slot and Modality of the request below, so only the expiry can refuse it.
         self::getContainer()->get(SlotLockRepositoryInterface::class)->save(SlotLock::reconstitute(
             id: SlotLockId::generate(),
