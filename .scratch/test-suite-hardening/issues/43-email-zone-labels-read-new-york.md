@@ -1,5 +1,7 @@
 # 43 - Email zone labels read "New York"
 
+> Frozen record, resolved 2026-12-06.
+
 **What to build:** a test that fails when an email names a zone with its
 underscore, "New_York" where a reader expects "New York".
 
@@ -15,7 +17,7 @@ America/New_York, America/Los_Angeles, America/Argentina/Buenos_Aires.
 
 **Blocked by:** None - can start immediately.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] An email to a Requester whose timezone is America/New_York labels the time "New York", with no underscore
-- [ ] A one-file Infection run no longer reports the row as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead
+- [x] An email to a Requester whose timezone is America/New_York labels the time "New York", with no underscore
+- [x] A one-file Infection run no longer reports the row as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead
