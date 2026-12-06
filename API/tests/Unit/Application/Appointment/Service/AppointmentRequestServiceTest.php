@@ -24,7 +24,6 @@ use App\Domain\User\Repository\UserRepositoryInterface;
 use App\Domain\User\ValueObject\Email;
 use App\Domain\User\ValueObject\Timezone;
 use App\Domain\User\Id\UserId;
-use App\Domain\User\Enum\UserRole;
 use App\Tests\Helper\DomainTestHelper;
 use App\Tests\Helper\UsesUtcInstants;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -87,18 +86,8 @@ final class AppointmentRequestServiceTest extends TestCase
 
     private function createTherapist(): User
     {
-        return User::reconstitute(
+        return DomainTestHelper::createReconstitutedTherapist(
             id: UserId::fromString('019525f3-5be1-7190-a6e1-aaa000000001'),
-            email: Email::fromString('therapist@test.com'),
-            fullName: 'Dr. Test',
-            role: UserRole::THERAPIST,
-            password: 'hashed',
-            phone: null,
-            address: null,
-            isActive: true,
-            createdAt: new \DateTimeImmutable(),
-            activatedAt: new \DateTimeImmutable(),
-            updatedAt: new \DateTimeImmutable(),
         );
     }
 
