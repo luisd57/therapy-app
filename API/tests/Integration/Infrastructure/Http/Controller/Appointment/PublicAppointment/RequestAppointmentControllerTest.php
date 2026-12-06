@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Infrastructure\Http\Controller\Appointment\PublicAppointment;
 
+use App\Domain\Appointment\Entity\SlotLock;
+use App\Domain\Appointment\Enum\AppointmentModality;
+use App\Domain\Appointment\Id\SlotLockId;
+use App\Domain\Appointment\Repository\SlotLockRepositoryInterface;
+use App\Domain\Appointment\ValueObject\TimeSlot;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use App\Tests\Helper\ApiTestCase;
 use App\Tests\Helper\DomainTestHelper;
@@ -44,6 +49,18 @@ final class RequestAppointmentControllerTest extends ApiTestCase
             'city' => 'New York',
             'country' => 'US',
         ], $overrides);
+    }
+
+    /** Takes a Slot Lock through the API and returns its token. */
+    private function lockSlot(string $slotStartTime, string $modality): string
+    {
+        $this->jsonRequest('POST', '/api/appointments/lock-slot', [
+            'slot_start_time' => $slotStartTime,
+            'modality' => $modality,
+        ]);
+        $this->assertResponseStatusCodeSame(201);
+
+        return Json::stringAt($this->getResponseData(), 'data', 'lock_token');
     }
 
     public function testRequestAppointmentReturns201(): void
@@ -152,6 +169,59 @@ final class RequestAppointmentControllerTest extends ApiTestCase
                 'message' => 'The slot lock token is invalid or has expired.',
             ],
         ], $this->getResponseData());
+    }
+
+    public function testRequestAppointmentAcceptsTheLockTakenForThatSlotAndModality(): void
+    {
+        $this->createTherapistWithSchedule();
+        $lockToken = $this->lockSlot('2026-06-01T09:30:00-04:00', 'ONLINE');
+
+        $this->jsonRequest('POST', '/api/appointments/request', $this->requestBody(['lock_token' => $lockToken]));
+
+        $this->assertResponseStatusCodeSame(201);
+    }
+
+    public function testRequestAppointmentReturns400WhenTheSlotLockHasExpired(): void
+    {
+        $this->createTherapistWithSchedule();
+        $durationMinutes = self::getContainer()->getParameter('app.appointment_duration_minutes');
+        $this->assertIsInt($durationMinutes);
+        // The Slot and Modality of the request below, so only the expiry can refuse it.
+        self::getContainer()->get(SlotLockRepositoryInterface::class)->save(SlotLock::reconstitute(
+            id: SlotLockId::generate(),
+            timeSlot: TimeSlot::create(new DateTimeImmutable('2026-06-01T13:30:00+00:00'), $durationMinutes),
+            modality: AppointmentModality::ONLINE,
+            lockToken: 'expired-lock',
+            createdAt: new DateTimeImmutable('2026-05-30T08:49:00+00:00'),
+            expiresAt: new DateTimeImmutable('2026-05-30T08:59:00+00:00'),
+        ));
+
+        $this->jsonRequest('POST', '/api/appointments/request', $this->requestBody(['lock_token' => 'expired-lock']));
+
+        $this->assertResponseStatusCodeSame(400);
+        $this->assertSame('INVALID_LOCK_TOKEN', Json::at($this->getResponseData(), 'error', 'code'));
+    }
+
+    public function testRequestAppointmentReturns400WhenTheSlotLockIsForAnotherSlot(): void
+    {
+        $this->createTherapistWithSchedule();
+        $lockToken = $this->lockSlot('2026-06-01T10:00:00-04:00', 'ONLINE');
+
+        $this->jsonRequest('POST', '/api/appointments/request', $this->requestBody(['lock_token' => $lockToken]));
+
+        $this->assertResponseStatusCodeSame(400);
+        $this->assertSame('INVALID_LOCK_TOKEN', Json::at($this->getResponseData(), 'error', 'code'));
+    }
+
+    public function testRequestAppointmentReturns400WhenTheSlotLockIsForAnotherModality(): void
+    {
+        $this->createTherapistWithSchedule();
+        $lockToken = $this->lockSlot('2026-06-01T09:30:00-04:00', 'IN_PERSON');
+
+        $this->jsonRequest('POST', '/api/appointments/request', $this->requestBody(['lock_token' => $lockToken]));
+
+        $this->assertResponseStatusCodeSame(400);
+        $this->assertSame('INVALID_LOCK_TOKEN', Json::at($this->getResponseData(), 'error', 'code'));
     }
 
     public function testRequestAppointmentReturns409WhenSlotNotAvailable(): void
