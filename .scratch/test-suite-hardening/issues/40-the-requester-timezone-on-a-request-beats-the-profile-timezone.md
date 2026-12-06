@@ -20,6 +20,7 @@ of their home zone.
 **Blocked by:** None - can start immediately.
 
 **Status:** resolved
+**Resolved by:** [PR #144](https://github.com/luisd57/therapy-app/pull/144)
 
 - [x] A Patient whose profile holds one timezone sends a request carrying another, and the Appointment carries the one from the request
 - [x] The two zones differ from each other and from the Practice Timezone, so no fallback can produce the expected value
