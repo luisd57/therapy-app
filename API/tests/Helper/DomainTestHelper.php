@@ -73,6 +73,7 @@ final class DomainTestHelper
         string $email = 'therapist@example.com',
         string $fullName = 'Dr. Test Therapist',
         string $hashedPassword = 'hashed_password_123',
+        bool $isActive = true,
     ): User {
         $userId = $id ?? UserId::generate();
         $now = new DateTimeImmutable();
@@ -85,9 +86,9 @@ final class DomainTestHelper
             password: $hashedPassword,
             phone: null,
             address: null,
-            isActive: true,
+            isActive: $isActive,
             createdAt: $now,
-            activatedAt: $now,
+            activatedAt: $isActive ? $now : null,
             updatedAt: $now,
         );
     }
@@ -97,6 +98,9 @@ final class DomainTestHelper
         string $email = 'patient@example.com',
         string $fullName = 'Test Patient',
         string $hashedPassword = 'hashed_password_123',
+        ?Timezone $timezone = null,
+        ?Phone $phone = null,
+        ?Address $address = null,
     ): User {
         $userId = $id ?? UserId::generate();
         $now = new DateTimeImmutable();
@@ -107,12 +111,13 @@ final class DomainTestHelper
             fullName: $fullName,
             role: UserRole::PATIENT,
             password: $hashedPassword,
-            phone: null,
-            address: null,
+            phone: $phone,
+            address: $address,
             isActive: true,
             createdAt: $now,
             activatedAt: $now,
             updatedAt: $now,
+            timezone: $timezone,
         );
     }
 

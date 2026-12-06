@@ -8,6 +8,7 @@ use App\Domain\User\Entity\User;
 use App\Domain\User\ValueObject\Address;
 use App\Domain\User\ValueObject\Email;
 use App\Domain\User\ValueObject\Phone;
+use App\Domain\User\ValueObject\Timezone;
 use App\Domain\User\Id\UserId;
 use App\Domain\User\Enum\UserRole;
 use App\Tests\Helper\DomainTestHelper;
@@ -83,7 +84,7 @@ final class UserTest extends TestCase
         $user = DomainTestHelper::createActivePatient();
         $phone = Phone::fromString('+1234567890');
 
-        $user->updateProfile($phone, null, new DateTimeImmutable());
+        $user->updateProfile(phone: $phone, address: null, now: new DateTimeImmutable());
 
         $this->assertNotNull($user->getPhone());
         $this->assertSame('+1234567890', $user->getPhone()->getValue());
@@ -95,7 +96,7 @@ final class UserTest extends TestCase
         $user = DomainTestHelper::createActivePatient();
         $address = Address::create('123 Main St', 'Springfield', 'USA');
 
-        $user->updateProfile(null, $address, new DateTimeImmutable());
+        $user->updateProfile(phone: null, address: $address, now: new DateTimeImmutable());
 
         $this->assertNull($user->getPhone());
         $this->assertNotNull($user->getAddress());
@@ -106,12 +107,40 @@ final class UserTest extends TestCase
     {
         $user = DomainTestHelper::createActivePatient();
         $phone = Phone::fromString('+1234567890');
-        $user->updateProfile($phone, null, new DateTimeImmutable());
+        $user->updateProfile(phone: $phone, address: null, now: new DateTimeImmutable());
 
-        $user->updateProfile(null, null, new DateTimeImmutable());
+        $user->updateProfile(phone: null, address: null, now: new DateTimeImmutable());
 
         $this->assertNotNull($user->getPhone());
         $this->assertSame('+1234567890', $user->getPhone()->getValue());
+    }
+
+    public function testUpdateProfileWithTimezoneOnly(): void
+    {
+        $user = DomainTestHelper::createActivePatient();
+
+        $user->updateProfile(
+            phone: null,
+            address: null,
+            now: new DateTimeImmutable('2026-07-01T12:00:00+00:00'),
+            timezone: Timezone::fromString('Asia/Tokyo'),
+        );
+
+        $this->assertSame('Asia/Tokyo', $user->getTimezone()?->getValue());
+    }
+
+    /** Seeded through reconstitute(), so a broken updateProfile() cannot fail the setup instead of the keep. */
+    public function testUpdateProfileWithNullDoesNotOverwriteExistingTimezone(): void
+    {
+        $user = DomainTestHelper::createReconstitutedActivePatient(timezone: Timezone::fromString('Europe/Madrid'));
+
+        $user->updateProfile(
+            phone: Phone::fromString('+1234567890'),
+            address: null,
+            now: new DateTimeImmutable('2026-07-02T12:00:00+00:00'),
+        );
+
+        $this->assertSame('Europe/Madrid', $user->getTimezone()?->getValue());
     }
 
     public function testUpdatePhone(): void

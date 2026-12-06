@@ -13,11 +13,10 @@ use App\Domain\User\Exception\IncompleteProfileException;
 use App\Domain\User\Exception\UserNotFoundException;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use App\Domain\User\ValueObject\Address;
-use App\Domain\User\ValueObject\Email;
 use App\Domain\User\ValueObject\Phone;
 use App\Domain\User\ValueObject\Timezone;
 use App\Domain\User\Id\UserId;
-use App\Domain\User\Enum\UserRole;
+use App\Tests\Helper\DomainTestHelper;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -42,53 +41,29 @@ final class PatientRequestAppointmentHandlerTest extends TestCase
 
     private function createPatientWithCompleteProfile(?Timezone $timezone = null): User
     {
-        return User::reconstitute(
+        return DomainTestHelper::createReconstitutedActivePatient(
             id: UserId::fromString(self::PATIENT_ID),
-            email: Email::fromString('patient@example.com'),
+            email: 'patient@example.com',
             fullName: 'Test Patient',
-            role: UserRole::PATIENT,
-            password: 'hashed',
+            timezone: $timezone,
             phone: Phone::fromString('+1234567890'),
             address: Address::create('123 Test St', 'New York', 'US'),
-            isActive: true,
-            createdAt: new \DateTimeImmutable(),
-            activatedAt: new \DateTimeImmutable(),
-            updatedAt: new \DateTimeImmutable(),
-            timezone: $timezone,
         );
     }
 
     private function createPatientWithoutPhone(): User
     {
-        return User::reconstitute(
+        return DomainTestHelper::createReconstitutedActivePatient(
             id: UserId::fromString(self::PATIENT_ID),
-            email: Email::fromString('patient@example.com'),
-            fullName: 'Test Patient',
-            role: UserRole::PATIENT,
-            password: 'hashed',
-            phone: null,
             address: Address::create('123 Test St', 'New York', 'US'),
-            isActive: true,
-            createdAt: new \DateTimeImmutable(),
-            activatedAt: new \DateTimeImmutable(),
-            updatedAt: new \DateTimeImmutable(),
         );
     }
 
     private function createPatientWithoutAddress(): User
     {
-        return User::reconstitute(
+        return DomainTestHelper::createReconstitutedActivePatient(
             id: UserId::fromString(self::PATIENT_ID),
-            email: Email::fromString('patient@example.com'),
-            fullName: 'Test Patient',
-            role: UserRole::PATIENT,
-            password: 'hashed',
             phone: Phone::fromString('+1234567890'),
-            address: null,
-            isActive: true,
-            createdAt: new \DateTimeImmutable(),
-            activatedAt: new \DateTimeImmutable(),
-            updatedAt: new \DateTimeImmutable(),
         );
     }
 

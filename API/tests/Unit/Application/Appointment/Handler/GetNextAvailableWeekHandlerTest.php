@@ -19,9 +19,7 @@ use Symfony\Component\Clock\ClockInterface;
 use App\Domain\Appointment\ValueObject\TimeSlot;
 use App\Domain\User\Entity\User;
 use App\Domain\User\Repository\UserRepositoryInterface;
-use App\Domain\User\ValueObject\Email;
 use App\Domain\User\Id\UserId;
-use App\Domain\User\Enum\UserRole;
 use App\Domain\Appointment\Enum\AppointmentModality;
 use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -81,18 +79,8 @@ final class GetNextAvailableWeekHandlerTest extends TestCase
 
     private function createTherapist(): User
     {
-        return User::reconstitute(
+        return DomainTestHelper::createReconstitutedTherapist(
             id: UserId::fromString('019525f3-5be1-7190-a6e1-aaa000000001'),
-            email: Email::fromString('therapist@test.com'),
-            fullName: 'Dr. Test',
-            role: UserRole::THERAPIST,
-            password: 'hashed',
-            phone: null,
-            address: null,
-            isActive: true,
-            createdAt: new \DateTimeImmutable(),
-            activatedAt: new \DateTimeImmutable(),
-            updatedAt: new \DateTimeImmutable(),
         );
     }
 
