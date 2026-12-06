@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PostToolUse hook: after a PR merges, remind Claude to record it.
+// PostToolUse hook: after a PR merges, remind Claude to clean up the local branch.
 //
 // A nudge rather than a block, because the merge already happened - there is
 // nothing left to prevent. The reminder is injected into context, so Claude
@@ -83,8 +83,9 @@ process.stdout.write(JSON.stringify({
   hookSpecificOutput: {
     hookEventName: 'PostToolUse',
     additionalContext:
-      'A pull request was just merged. If it finished a feature or milestone, run the /done skill ' +
-      'to record it in docs/STATUS.md. Skip it for docs-only or chore merges that change no status.',
+      'A pull request was just merged. Run `bash scripts/sync-main.sh`, then `git branch -D` each ' +
+      'branch it lists, one command each. /done runs before the merge, in the same PR. If this one ' +
+      'finished a feature and docs/STATUS.md was not in it, tell the user.',
   },
 }));
 process.exit(0);
