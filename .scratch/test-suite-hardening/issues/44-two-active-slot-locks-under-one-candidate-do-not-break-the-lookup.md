@@ -1,5 +1,7 @@
 # 44 - Two active Slot Locks under one candidate do not break the lookup
 
+> Frozen record, resolved 2026-12-06.
+
 **What to build:** a test that fails when the lookup for an active Slot Lock
 over a window throws because two locks match it.
 
@@ -23,8 +25,9 @@ in `.scratch/test-suite-hardening/mutation/api-survivors-sorted.md` as sorted
 
 **Blocked by:** None - can start immediately.
 
-**Status:** ready-for-agent
+**Status:** resolved
+**Resolved by:** [PR #150](https://github.com/luisd57/therapy-app/pull/150)
 
-- [ ] With two active Slot Locks that do not overlap each other, a lookup over a window overlapping both returns one of them and does not throw
-- [ ] The test does not depend on which of the two comes back
-- [ ] A one-file Infection run no longer reports the row as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead
+- [x] With two active Slot Locks that do not overlap each other, a lookup over a window overlapping both returns one of them and does not throw
+- [x] The test does not depend on which of the two comes back
+- [x] A one-file Infection run no longer reports the row as escaped. If a row proves equivalent, move it to kind 2 in the sorted list with the reason instead

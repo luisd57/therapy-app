@@ -9,12 +9,12 @@ whoever touches the line next. Sorted by hand, so a rerun of the list does not u
 | Date | 2026-10-09 |
 | Sorted from | `api-survivors.md` at `ccfdc24` |
 | Source read at | `339b00e`, squashed into `fd6e403`. `API/src` is the same at all three commits |
-| Kind 1, real gap | 1 |
+| Kind 1, real gap | 0 |
 | Kind 2, harmless | 81 |
 | Kind 3, awkward but real | 9 |
-| Sorted | 91 |
+| Sorted | 90 |
 | Skipped | 0 |
-| Total | 91 |
+| Total | 90 |
 
 The timed-out mutant (`AvailabilityComputer.php` line 108) is not a survivor and is not sorted.
 
@@ -118,6 +118,11 @@ Ticket 43 closed on 2026-12-06. Its Kind 1 UnwrapStrReplace row in `RenderedTime
 a request acknowledgment to a Requester in America/New_York labels the time "New York", with no
 underscore. The row left the total, and that file has no rows left.
 
+Ticket 44 closed on 2026-12-06. Its Kind 1 IncrementInteger row in
+`DoctrineSlotLockRepository.php` is killed: two active Slot Locks a minute apart, and a lookup
+over a session-long window overlapping both returns one of them instead of throwing. The row left
+the total, and that file has no rows left.
+
 - **1, real gap**: output or stored state changes through a public seam, on input the system can
   really receive, and an existing test seam can see it.
 - **2, harmless**: equivalent mutant, or it only changes diagnostics or narration (log context,
@@ -125,13 +130,9 @@ underscore. The row left the total, and that file has no rows left.
 - **3, awkward but real**: a true difference that needs input the system does not produce today
   (a second therapist, a race, a config value with a quote in it).
 
-## Kind 1, real gap (1)
+## Kind 1, real gap (0)
 
-### `src/Infrastructure/Persistence/Doctrine/Appointment/Repository/DoctrineSlotLockRepository.php`
-
-| Line | Mutator | Reason |
-|---|---|---|
-| 70 | IncrementInteger | With 50-minute sessions on a 30-minute increment, two active locks can overlap one candidate. The limit keeps that from being a NonUniqueResultException. No test has two matching locks. |
+None left.
 
 ## Kind 2, harmless (81)
 
