@@ -1,5 +1,6 @@
 # CI override: injects the env vars the gitignored dev .env supplies on a developer
-# machine. Used only in GitHub Actions, layered on top of docker-compose.yml:
+# machine. Used by the GitHub Actions e2e job and by scripts/test-worktree.sh (which
+# sets APP_ENV back to test), layered on top of docker-compose.yml:
 #   docker compose -f docker-compose.yml -f docker-compose.ci.yml ...
 # APP_ENV=dev is required so the when@dev rate-limiter relaxation applies (the e2e
 # suite drives every endpoint from one runner IP). REDIS_URL must carry the password
