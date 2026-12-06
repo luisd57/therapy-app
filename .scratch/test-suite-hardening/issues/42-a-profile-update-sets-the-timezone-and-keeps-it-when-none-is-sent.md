@@ -18,6 +18,7 @@ theirs.
 **Blocked by:** None - can start immediately.
 
 **Status:** resolved
+**Resolved by:** [PR #146](https://github.com/luisd57/therapy-app/pull/146)
 
 - [x] A profile update carrying a timezone stores that timezone
 - [x] A profile update carrying no timezone leaves a stored timezone in place
