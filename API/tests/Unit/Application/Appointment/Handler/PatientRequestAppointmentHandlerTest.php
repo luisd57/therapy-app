@@ -43,6 +43,8 @@ final class PatientRequestAppointmentHandlerTest extends TestCase
     {
         return DomainTestHelper::createReconstitutedActivePatient(
             id: UserId::fromString(self::PATIENT_ID),
+            email: 'patient@example.com',
+            fullName: 'Test Patient',
             timezone: $timezone,
             phone: Phone::fromString('+1234567890'),
             address: Address::create('123 Test St', 'New York', 'US'),
