@@ -35,7 +35,8 @@ add tickets there.
   where `<id>` is the ticket's database id from `gh api repos/luisd57/therapy-app/issues/<n> --jq .id`,
   not its number
 - List a feature's tickets, in work order:
-  `gh api repos/luisd57/therapy-app/issues/<parent>/sub_issues --jq '.[] | [.number, .state, .title] | @tsv'`.
+  `gh api --paginate repos/luisd57/therapy-app/issues/<parent>/sub_issues --jq '.[] | [.number, .state, .title] | @tsv'`.
+  Without `--paginate` the list stops at 30 with no warning.
   Always pass `--jq` to `gh api`: the raw response carries every user object and URL, about 40k
   tokens for 15 sub-issues (measured 2026-12-08). Keep double quotes out of the filter, Windows
   PowerShell strips them and gh fails on the split arguments
