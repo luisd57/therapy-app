@@ -1,5 +1,7 @@
 # 18 - Cover Viewer Zones the tests never reach
 
+> Moved to #166 on 2026-12-08 (ADR-0011).
+
 **What to build:** the Slot browser is verified from a Viewer Zone that is
 neither the Practice Timezone nor Western Europe, so the grid, the zone banner
 and the recorded Requester Timezone are known to hold at a non-whole-hour offset

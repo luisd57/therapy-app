@@ -50,6 +50,7 @@ const denyEcho = fixture('deny-echo.jsonl', [
 const said = (text) => JSON.stringify({ message: { content: text } });
 const ranBash = (command) => JSON.stringify({ message: { content: [{ name: 'Bash', input: { command } }] } });
 const PR = 'gh pr create --fill';
+const ISSUE = 'gh issue create --title "x" --body-file b.md';
 
 // Claude Code strips a leading `cd <cwd> &&` from input.command but keeps the raw text in
 // wireToolInputs, so one call leaves two copies on one line. Shape seen in a 2026-09-23 transcript.
@@ -316,6 +317,69 @@ const cases = [
       ranBash(PR),
     ]),
     tool_input: { file_path: `${REPO}/.scratch/demo/issues/02-b.md` },
+  }, 'ALLOW'],
+
+  // Tickets and specs are GitHub issues now (ADR-0011), so creating one is the same document gate.
+  ['gh issue create + nothing', {
+    tool_name: 'Bash', transcript_path: empty, tool_input: { command: ISSUE },
+  }, 'DENY', 'ask the user'],
+  ['gh issue create + user typed /to-tickets', {
+    tool_name: 'Bash', transcript_path: typed, tool_input: { command: ISSUE },
+  }, 'ALLOW'],
+  ['gh issue create + user typed /to-spec', {
+    tool_name: 'Bash',
+    transcript_path: fixture('spec-typed.jsonl', [said('<command-name>/mattpocock-skills:to-spec</command-name>')]),
+    tool_input: { command: ISSUE },
+  }, 'ALLOW'],
+  ['gh issue create + user typed /wayfinder', {
+    tool_name: 'Bash',
+    transcript_path: fixture('wayfinder-typed.jsonl', [said('<command-name>/mattpocock-skills:wayfinder</command-name>')]),
+    tool_input: { command: ISSUE },
+  }, 'ALLOW'],
+  ['gh issue create + a success record for Claude\'s own call', {
+    tool_name: 'Bash',
+    transcript_path: fixture('issue-called.jsonl', [ranSkill('mattpocock-skills:to-tickets')]),
+    tool_input: { command: ISSUE },
+  }, 'DENY'],
+  ['gh issue create after a PR, user typed it earlier', {
+    tool_name: 'Bash',
+    transcript_path: fixture('issue-then-pr.jsonl', [
+      said('<command-name>/mattpocock-skills:to-tickets</command-name>'),
+      ranBash(PR),
+    ]),
+    tool_input: { command: ISSUE },
+  }, 'ALLOW'],
+  ['gh issue create chained after cd', {
+    tool_name: 'Bash', transcript_path: empty, tool_input: { command: `cd ${REPO} && ${ISSUE}` },
+  }, 'DENY'],
+  ['gh issue create named inside a commit message', {
+    tool_name: 'Bash', transcript_path: empty,
+    tool_input: { command: 'git commit -m "gate gh issue create"' },
+  }, 'ALLOW'],
+  ['gh issue list is not gated', {
+    tool_name: 'Bash', transcript_path: empty, tool_input: { command: 'gh issue list --label ready-for-agent' },
+  }, 'ALLOW'],
+  ['gh issue edit is not gated', {
+    tool_name: 'Bash', transcript_path: empty, tool_input: { command: 'gh issue edit 154 --body-file b.md' },
+  }, 'ALLOW'],
+
+  // PowerShell is the primary shell on Windows, so both shell gates cover it.
+  ['PowerShell gh issue create + nothing', {
+    tool_name: 'PowerShell', transcript_path: empty, tool_input: { command: ISSUE },
+  }, 'DENY'],
+  ['PowerShell gh issue create + user typed /to-tickets', {
+    tool_name: 'PowerShell', transcript_path: typed, tool_input: { command: ISSUE },
+  }, 'ALLOW'],
+  ['PowerShell gh pr create + nothing', {
+    tool_name: 'PowerShell', transcript_path: empty, tool_input: { command: PR },
+  }, 'DENY', 'has not run in this session'],
+  ['PowerShell gh pr create after a PowerShell code-review', {
+    tool_name: 'PowerShell',
+    transcript_path: fixture('ps-reviewed.jsonl', [ranSkill('mattpocock-skills:code-review')]),
+    tool_input: { command: PR },
+  }, 'ALLOW'],
+  ['PowerShell unrelated command', {
+    tool_name: 'PowerShell', transcript_path: empty, tool_input: { command: 'git status; gh issue view 154' },
   }, 'ALLOW'],
 ];
 

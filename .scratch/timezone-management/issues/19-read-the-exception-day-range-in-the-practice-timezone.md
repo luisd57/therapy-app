@@ -1,5 +1,7 @@
 # 19 - Read the exception day range in the Practice Timezone
 
+> Moved to #167 on 2026-12-08 (ADR-0011).
+
 **What to build:** when the Therapist lists Schedule Exceptions for a range of days,
 the range covers those days as the Therapist's Day defines them, first day to last day
 inclusive.

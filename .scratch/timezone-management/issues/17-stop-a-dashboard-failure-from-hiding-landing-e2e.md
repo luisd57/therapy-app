@@ -1,5 +1,7 @@
 # 17 - A dashboard e2e failure hides the landing e2e result
 
+> Moved to #165 on 2026-12-08 (ADR-0011).
+
 **What to build:** every CI run should report both e2e suites, whatever either one
 does. Today the landing step runs only if the dashboard step succeeded, so one
 dashboard failure leaves the landing result unknown rather than red or green.

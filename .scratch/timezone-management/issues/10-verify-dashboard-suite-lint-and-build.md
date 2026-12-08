@@ -1,5 +1,7 @@
 # 10 - Verify the dashboard suite, lint and build
 
+> Moved to #159 on 2026-12-08 (ADR-0011).
+
 **What to build:** Confirmation that the dashboard still works after being
 translated and given timezone-aware date rendering.
 

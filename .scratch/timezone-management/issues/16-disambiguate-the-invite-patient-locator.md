@@ -1,5 +1,7 @@
 # 16 - Dashboard e2e flakes on an ambiguous "Invite Patient" locator
 
+> Moved to #164 on 2026-12-08 (ADR-0011).
+
 **What to build:** the invitation and auth specs should pass or fail on what they
 actually test, not on whether the patients list finished loading before the click.
 

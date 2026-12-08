@@ -1,5 +1,7 @@
 # 08 - Seed the Therapist's real schedule
 
+> Moved to #157 on 2026-12-08 (ADR-0011).
+
 **What to build:** Every seeded environment carries the Therapist's actual
 working hours and Modality split, so development, continuous integration and
 end-to-end tests all exercise the real shape rather than a placeholder.

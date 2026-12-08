@@ -1,5 +1,7 @@
 # 14 - Rename the rolling-window endpoint to say what it returns
 
+> Moved to #162 on 2026-12-08 (ADR-0011).
+
 **What to build:** `GET /api/appointments/next-available-week` returns a rolling
 seven-day window anchored on now, not a calendar week. Rename it so the contract
 reads honestly, and record the term so the next consumer does not have to

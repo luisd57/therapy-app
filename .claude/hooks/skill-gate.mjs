@@ -16,8 +16,11 @@
 // nothing else clears them, so without it they are permanent denials.
 //
 //   new ticket / spec / ADR   ->  the skill that writes that kind of document
+//   gh issue create           ->  to-spec, to-tickets or wayfinder (ADR-0011)
 //   editing implementation    ->  tdd
 //   gh pr create              ->  code-review
+//
+// Both gh gates read Bash and PowerShell alike, so the matcher must name both tools.
 //
 // Creating a document is gated, editing an existing one is not, so status flips
 // and typo fixes stay cheap. Test files are never gated: writing the test is the
@@ -60,6 +63,13 @@ const DOC_GATES = [
   },
 ];
 
+// Tickets and specs are GitHub issues since ADR-0011, so `gh issue create` is the same document gate.
+const ISSUE_GATE = {
+  skills: ['mattpocock-skills:to-spec', 'mattpocock-skills:to-tickets', 'mattpocock-skills:wayfinder'],
+  noun: 'issue',
+  userOnly: true,
+};
+
 // Edit this to match the project's top-level deployable directories. It is the one
 // line in this file that is not portable, and it fails open: a directory missing from
 // the list means the TDD gate never fires there and nothing reports it.
@@ -92,6 +102,20 @@ function deny(reason) {
     },
   }));
   process.exit(0);
+}
+
+function denyDocument(gate) {
+  const commands = gate.skills.map((skill) => `/${skill}`).join(' or ');
+  deny(
+    gate.userOnly
+      ? `New ${gate.noun}s go through ${commands}, and none has run in this session. ` +
+        `Those skills are user-invocable only, so you cannot start one yourself: stop and ask the ` +
+        `user to run the one that fits. Do not hand-write the ${gate.noun} instead. ` +
+        `Editing an existing ${gate.noun} is not gated - only creating a new one.`
+      : `New ${gate.noun} files go through ${commands}, which has not run in this session. ` +
+        `Invoke it and let it write the file. ` +
+        `Editing an existing ${gate.noun} is not gated - only creating a new one.`
+  );
 }
 
 function readTranscript(transcript) {
@@ -163,12 +187,18 @@ const transcript = payload?.transcript_path;
 // the string inside an echo, a commit message or a grep pattern is not a command.
 // See lib/shell.mjs.
 
-if (tool === 'Bash') {
+if (tool === 'Bash' || tool === 'PowerShell') {
   const command = payload?.tool_input?.command ?? '';
-  if (!runsCommand(command, /^gh\s+pr\s+create\b/)) allow();
+  const createsIssue = runsCommand(command, /^gh\s+issue\s+create\b/);
+  if (!createsIssue && !runsCommand(command, /^gh\s+pr\s+create\b/)) allow();
 
   const body = readTranscript(transcript);
   if (body === null) allow();
+
+  if (createsIssue) {
+    if (ISSUE_GATE.skills.some((skill) => skillIndex(body, skill, true) >= 0)) allow();
+    denyDocument(ISSUE_GATE);
+  }
 
   const history = historyBefore(body, command);
   const reviewed = skillIndex(history, REVIEW);
@@ -199,17 +229,7 @@ if (tool === 'Write' && !existsSync(file)) {
   const gate = DOC_GATES.find((candidate) => candidate.pattern.test(normalized));
   if (gate) {
     if (gate.skills.some((skill) => skillIndex(body, skill, gate.userOnly) >= 0)) allow();
-    const commands = gate.skills.map((skill) => `/${skill}`).join(' or ');
-    deny(
-      gate.userOnly
-        ? `New ${gate.noun} files go through ${commands}, and neither has run in this session. ` +
-          `Those skills are user-invocable only, so you cannot start one yourself: stop and ask the ` +
-          `user to run the one that fits. Do not hand-write the ${gate.noun} instead. ` +
-          `Editing an existing ${gate.noun} is not gated - only creating a new one.`
-        : `New ${gate.noun} files go through ${commands}, which has not run in this session. ` +
-          `Invoke it and let it write the file. ` +
-          `Editing an existing ${gate.noun} is not gated - only creating a new one.`
-    );
+    denyDocument({ ...gate, noun: `${gate.noun} file` });
   }
 }
 
