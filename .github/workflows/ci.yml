@@ -52,7 +52,7 @@ jobs:
       DEFAULT_URI: http://localhost
       TRUSTED_PROXIES: 127.0.0.1
       JWT_COOKIE_SECURE: 'false'
-      APPOINTMENT_DURATION_MINUTES: 50
+      APPOINTMENT_DURATION_MINUTES: 90
       SLOT_LOCK_TTL: 600
       PRACTICE_TIMEZONE: America/Caracas
       SLOT_START_INCREMENT_MINUTES: 30
@@ -156,6 +156,9 @@ jobs:
           cache-dependency-path: |
             dashboard/package-lock.json
             landing/package-lock.json
+
+      - name: Check committed config copies agree
+        run: node --test scripts/config-agreement.test.mjs
 
       - name: Install dashboard dependencies
         working-directory: dashboard

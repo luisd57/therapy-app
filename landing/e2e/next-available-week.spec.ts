@@ -34,8 +34,8 @@ function slot(startInstant: string): Record<string, unknown> {
   const start: Date = new Date(startInstant);
   return {
     start_time: startInstant,
-    end_time: new Date(start.getTime() + 50 * 60_000).toISOString(),
-    duration_minutes: 50,
+    end_time: new Date(start.getTime() + 90 * 60_000).toISOString(),
+    duration_minutes: 90,
   };
 }
 

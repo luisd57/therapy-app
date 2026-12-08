@@ -157,8 +157,8 @@ test.describe('A week whose only availability is in person', (): void => {
     return [
       {
         start_time: FRIDAY_IN_PERSON,
-        end_time: new Date(start.getTime() + 50 * 60_000).toISOString(),
-        duration_minutes: 50,
+        end_time: new Date(start.getTime() + 90 * 60_000).toISOString(),
+        duration_minutes: 90,
       },
     ];
   }
@@ -234,8 +234,8 @@ test.describe('A refetch that fails after switching modality', (): void => {
     const slots: Record<string, unknown>[] = [
       {
         start_time: ONLINE_SLOT,
-        end_time: new Date(new Date(ONLINE_SLOT).getTime() + 50 * 60_000).toISOString(),
-        duration_minutes: 50,
+        end_time: new Date(new Date(ONLINE_SLOT).getTime() + 90 * 60_000).toISOString(),
+        duration_minutes: 90,
       },
     ];
 
