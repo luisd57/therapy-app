@@ -14,6 +14,7 @@ import {
   PRACTICE_ZONE,
   selectFirstAvailableSlot,
   slotButtons,
+  slotStub,
   validRequestForm,
 } from './fixtures/helpers';
 
@@ -153,14 +154,7 @@ test.describe('A week whose only availability is in person', (): void => {
     // A request with no modality is the regression, and it answers with the
     // slot the requester cannot book, exactly as the API did before the filter.
     if (modality === 'ONLINE') return [];
-    const start: Date = new Date(FRIDAY_IN_PERSON);
-    return [
-      {
-        start_time: FRIDAY_IN_PERSON,
-        end_time: new Date(start.getTime() + 50 * 60_000).toISOString(),
-        duration_minutes: 50,
-      },
-    ];
+    return [slotStub(FRIDAY_IN_PERSON)];
   }
 
   async function stubInPersonOnly(page: Page): Promise<void> {
@@ -231,13 +225,7 @@ test.describe('A refetch that fails after switching modality', (): void => {
   const ONLINE_SLOT: string = '2026-08-19T12:00:00+00:00'; // Wednesday 08:00 practice-local
 
   async function stubFailingInPerson(page: Page): Promise<void> {
-    const slots: Record<string, unknown>[] = [
-      {
-        start_time: ONLINE_SLOT,
-        end_time: new Date(new Date(ONLINE_SLOT).getTime() + 50 * 60_000).toISOString(),
-        duration_minutes: 50,
-      },
-    ];
+    const slots: Record<string, unknown>[] = [slotStub(ONLINE_SLOT)];
 
     await page.route('**/appointments/next-available-week*', (route: Route): Promise<void> =>
       route.fulfill({

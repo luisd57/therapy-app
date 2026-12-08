@@ -52,7 +52,7 @@ jobs:
       DEFAULT_URI: http://localhost
       TRUSTED_PROXIES: 127.0.0.1
       JWT_COOKIE_SECURE: 'false'
-      APPOINTMENT_DURATION_MINUTES: 50
+      APPOINTMENT_DURATION_MINUTES: 90
       SLOT_LOCK_TTL: 600
       PRACTICE_TIMEZONE: America/Caracas
       SLOT_START_INCREMENT_MINUTES: 30
@@ -68,6 +68,19 @@ jobs:
         with:
           # Infection diffs the pull request against origin/main.
           fetch-depth: 0
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: |
+            dashboard/package-lock.json
+            landing/package-lock.json
+
+      # First, so a red PHPUnit cannot hide a config copy that drifted.
+      - name: Check committed config copies agree
+        run: node scripts/config-agreement.test.mjs
 
       - name: Setup PHP 8.5
         uses: shivammathur/setup-php@v2
@@ -147,15 +160,6 @@ jobs:
           --ignore-msi-with-no-mutations
           --logger-github
           --no-progress
-
-      - name: Setup Node 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: npm
-          cache-dependency-path: |
-            dashboard/package-lock.json
-            landing/package-lock.json
 
       - name: Install dashboard dependencies
         working-directory: dashboard

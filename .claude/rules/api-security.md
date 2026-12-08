@@ -33,6 +33,6 @@ paths:
 ## Environment Variables
 - `DATABASE_URL`, `JWT_PASSPHRASE`, `APP_FRONTEND_URL`
 - `INVITATION_TOKEN_TTL` (default: 86400), `PASSWORD_RESET_TOKEN_TTL` (default: 3600)
-- `APPOINTMENT_DURATION_MINUTES` (default: 50), `SLOT_LOCK_TTL` (default: 600)
+- `APPOINTMENT_DURATION_MINUTES` (default: 90), `SLOT_LOCK_TTL` (default: 600)
 - `REDIS_URL` (default: redis://:password@redis:6379), `JWT_TOKEN_TTL` (default: 3600)
 - `JWT_COOKIE_SECURE` (default: false for dev), `TRUSTED_PROXIES` (default: REMOTE_ADDR)
