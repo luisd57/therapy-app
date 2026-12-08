@@ -135,6 +135,23 @@ function lastIndexOf(body, pattern) {
   return last;
 }
 
+// Position of the last line where the user typed a match, or -1. A typed command is a user
+// record whose content is a plain string. The same tag in a tool result or tool input is data.
+function lastTypedIndex(body, pattern) {
+  let last = -1;
+  let at = 0;
+  for (const line of body.split('\n')) {
+    if (pattern.test(line)) {
+      let record = null;
+      try { record = JSON.parse(line); } catch { /* not a record */ }
+      const content = record?.message?.content;
+      if (record?.type === 'user' && typeof content === 'string' && pattern.test(content)) last = at;
+    }
+    at += line.length + 1;
+  }
+  return last;
+}
+
 // Where the skill was last started, or -1, as a position so callers can order it against a PR.
 // The user's /skill leaves a command-name tag, Claude's call a result record (userOnly takes only the tag).
 function skillIndex(body, skill, userOnly = false) {
@@ -142,7 +159,7 @@ function skillIndex(body, skill, userOnly = false) {
 
   // Anchored on the tag, not the bare name: this hook's deny text names the skill
   // with a leading slash and would otherwise satisfy the next check.
-  const typed = lastIndexOf(body, new RegExp(`command-name>\\s*/${escaped}\\s*<`));
+  const typed = lastTypedIndex(body, new RegExp(`command-name>\\s*/${escaped}\\s*<`));
 
   // Claude's call counts only through its result object, written on success alone: a refused
   // or unknown skill still writes the call's input. A userOnly gate never accepts Claude's call.
