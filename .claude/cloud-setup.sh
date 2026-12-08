@@ -80,26 +80,35 @@ CORS_ALLOW_ORIGIN='^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$'
 EOF
 
 # The session's GitHub proxy refuses api.github.com zipballs for repos not attached to the session,
-# which is every package, but plain git clones of public repos pass. So packages install from source.
-composer config -g use-github-api false
-# phpstan/phpstan has no git source, only a zipball. Build that zip from a git fetch at the locked
-# commit and put it where composer's cache looks for it: <cache-files-dir>/<name>/sha1(<dist url>).zip.
-seed_dist_from_git() {
-  local name="$1" url ref cache work
-  url="$(php -r '$l=json_decode(file_get_contents("composer.lock"),true); foreach(array_merge($l["packages"],$l["packages-dev"]) as $p){ if($p["name"]===$argv[1]) echo $p["dist"]["url"]; }' "$name")"
-  ref="${url##*/}"
-  cache="$(composer config -g cache-files-dir)/$name/$(php -r 'echo sha1($argv[1]);' "$url").zip"
-  [ -n "$url" ] && [ ! -f "$cache" ] || return 0
+# but plain git fetches pass. So each locked zip is built from git and put in composer's cache.
+cache_zip_from_git() {
+  local name="$1" repo="$2" ref="$3" url="$4" zip work
+  # Composer looks a dist up at <cache-files-dir>/<name>/sha1(<url>).zip.
+  zip="$COMPOSER_FILES_CACHE/$name/$(printf '%s' "$url" | sha1sum | cut -c1-40).zip"
+  [ -f "$zip" ] && return 0
   work="$(mktemp -d)"
   git -C "$work" init -q
-  retry git -C "$work" fetch -q --depth 1 "https://github.com/$name.git" "$ref"
-  mkdir -p "$(dirname "$cache")"
-  git -C "$work" archive --format=zip --prefix="${name//\//-}/" -o "$cache" FETCH_HEAD
+  if retry git -C "$work" fetch -q --depth 1 "https://github.com/$repo.git" "$ref"; then
+    mkdir -p "$(dirname "$zip")"
+    git -C "$work" archive --format=zip --prefix="${repo//\//-}/" -o "$zip.tmp" FETCH_HEAD && mv "$zip.tmp" "$zip"
+  fi
   rm -rf "$work"
 }
-seed_dist_from_git phpstan/phpstan
+COMPOSER_FILES_CACHE="$(composer config -g cache-files-dir)"
+export COMPOSER_FILES_CACHE
+export -f retry cache_zip_from_git
+# One line per package: name, GitHub repo (can differ from the name), locked commit, dist URL.
+php -r '
+  $lock = json_decode(file_get_contents("composer.lock"), true);
+  foreach (array_merge($lock["packages"], $lock["packages-dev"]) as $p) {
+    $url = $p["dist"]["url"] ?? "";
+    if (preg_match("#^https://api\.github\.com/repos/([^/]+/[^/]+)/zipball/#", $url, $m)) {
+      echo $p["name"], " ", $m[1], " ", $p["dist"]["reference"], " ", $url, "\n";
+    }
+  }' | xargs -P 4 -L 1 bash -c 'cache_zip_from_git "$@"' _
 
-composer install --no-interaction --prefer-source --no-progress
+# A zip that could not be built falls back to Composer's own download, and to source where there is one.
+composer install --no-interaction --prefer-dist --no-progress
 php bin/console lexik:jwt:generate-keypair --skip-if-exists --no-interaction
 php bin/console doctrine:database:create --if-not-exists --no-interaction
 php bin/console doctrine:migrations:migrate --no-interaction --all-or-nothing
