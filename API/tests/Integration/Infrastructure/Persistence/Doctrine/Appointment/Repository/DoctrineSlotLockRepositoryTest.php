@@ -57,9 +57,11 @@ final class DoctrineSlotLockRepositoryTest extends IntegrationTestCase
 
     public function testFindActiveByTimeSlotReturnsActiveLock(): void
     {
+        $durationMinutes = self::getContainer()->getParameter('app.appointment_duration_minutes');
+
         $activeLock = SlotLock::create(
             id: SlotLockId::generate(),
-            timeSlot: TimeSlot::create(self::utc('2026-06-02 09:00:00'), 50),
+            timeSlot: TimeSlot::create(self::utc('2026-06-02 09:00:00'), $durationMinutes),
             modality: AppointmentModality::ONLINE,
             lockToken: 'active-token',
             ttlSeconds: 600,
@@ -68,8 +70,8 @@ final class DoctrineSlotLockRepositoryTest extends IntegrationTestCase
         $this->repository->save($activeLock);
 
         $found = $this->repository->findActiveByTimeSlot(
-            self::utc('2026-06-02 09:00:00'),
-            self::utc('2026-06-02 09:50:00'),
+            $activeLock->getTimeSlot()->getStartTime(),
+            $activeLock->getTimeSlot()->getEndTime(),
         );
 
         $this->assertNotNull($found);
@@ -78,9 +80,11 @@ final class DoctrineSlotLockRepositoryTest extends IntegrationTestCase
 
     public function testFindActiveByTimeSlotIgnoresExpiredLock(): void
     {
+        $durationMinutes = self::getContainer()->getParameter('app.appointment_duration_minutes');
+
         $expiredLock = SlotLock::reconstitute(
             id: SlotLockId::generate(),
-            timeSlot: TimeSlot::create(self::utc('2026-06-02 10:00:00'), 50),
+            timeSlot: TimeSlot::create(self::utc('2026-06-02 10:00:00'), $durationMinutes),
             modality: AppointmentModality::ONLINE,
             lockToken: 'expired-token',
             createdAt: self::utc('2026-05-30 08:40:00'),
@@ -89,8 +93,8 @@ final class DoctrineSlotLockRepositoryTest extends IntegrationTestCase
         $this->repository->save($expiredLock);
 
         $found = $this->repository->findActiveByTimeSlot(
-            self::utc('2026-06-02 10:00:00'),
-            self::utc('2026-06-02 10:50:00'),
+            $expiredLock->getTimeSlot()->getStartTime(),
+            $expiredLock->getTimeSlot()->getEndTime(),
         );
 
         $this->assertNull($found);

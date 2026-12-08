@@ -44,7 +44,7 @@ final class RequestAppointmentHandlerTest extends TestCase
         return new AppointmentOutputDTO(
             id: '019525f3-5be1-7190-a6e1-aaa000000001',
             startTime: '2025-06-02T09:00:00+00:00',
-            endTime: '2025-06-02T09:50:00+00:00',
+            endTime: '2025-06-02T10:30:00+00:00',
             modality: 'ONLINE',
             status: 'REQUESTED',
             fullName: 'Jane Doe',

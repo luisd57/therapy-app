@@ -20,6 +20,18 @@ export function modalityOf(postData: string | null): Modality | undefined {
   return (JSON.parse(postData ?? '{}') as { modality?: Modality }).modality;
 }
 
+/** Session length a stubbed API answers with. Matches APPOINTMENT_DURATION_MINUTES. */
+export const SESSION_MINUTES: number = 90;
+
+/** One Slot as the API sends it, for specs that stub the API. */
+export function slotStub(startInstant: string): Record<string, unknown> {
+  return {
+    start_time: startInstant,
+    end_time: new Date(new Date(startInstant).getTime() + SESSION_MINUTES * 60_000).toISOString(),
+    duration_minutes: SESSION_MINUTES,
+  };
+}
+
 export function uniqueEmail(prefix: string): string {
   return `${prefix}+${String(Date.now())}-${Math.random().toString(36).slice(2, 7)}@e2e.test`;
 }

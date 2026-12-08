@@ -11,6 +11,7 @@ import {
   openSlotBrowser,
   PRACTICE_ZONE,
   slotButtons,
+  slotStub,
 } from './fixtures/helpers';
 
 /**
@@ -29,15 +30,6 @@ const SLOT_INSTANTS: string[] = [
 ];
 
 test.use({ timezoneId: PRACTICE_ZONE, locale: 'es-ES' });
-
-function slot(startInstant: string): Record<string, unknown> {
-  const start: Date = new Date(startInstant);
-  return {
-    start_time: startInstant,
-    end_time: new Date(start.getTime() + 90 * 60_000).toISOString(),
-    duration_minutes: 90,
-  };
-}
 
 async function stubApi(
   page: Page,
@@ -74,7 +66,7 @@ test.describe('Next available week', (): void => {
   }: PlaywrightTestArgs): Promise<void> => {
     // The window opens on Friday the 14th and runs seven days, but its slots
     // are Monday the 17th and Tuesday the 18th, the following calendar week.
-    const slots: Record<string, unknown>[] = SLOT_INSTANTS.map(slot);
+    const slots: Record<string, unknown>[] = SLOT_INSTANTS.map((instant: string): Record<string, unknown> => slotStub(instant));
 
     await stubApi(
       page,
