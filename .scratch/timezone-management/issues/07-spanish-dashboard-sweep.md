@@ -1,5 +1,7 @@
 # 07 - Spanish dashboard sweep
 
+> Moved to #156 on 2026-12-08 (ADR-0011).
+
 **What to build:** The Therapist can read and use the dashboard.
 
 She speaks only Spanish. The dashboard is currently entirely in English - page

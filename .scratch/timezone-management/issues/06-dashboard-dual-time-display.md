@@ -1,5 +1,7 @@
 # 06 - Dashboard date-formatting seam and dual-time display
 
+> Moved to #155 on 2026-12-08 (ADR-0011).
+
 **What to build:** The Therapist sees every Appointment in her own time, the
 Patient's time beside it, and the hour difference stated explicitly.
 

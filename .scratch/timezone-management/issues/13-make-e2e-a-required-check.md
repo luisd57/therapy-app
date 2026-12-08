@@ -1,5 +1,7 @@
 # 13 - Make the e2e job a required status check on main
 
+> Moved to #161 on 2026-12-08 (ADR-0011).
+
 **What to build:** A landing or dashboard regression cannot reach `main`. The
 `e2e` job joins `test` in the branch protection required checks, so a red suite
 blocks the merge button instead of being an advisory signal nobody reads.

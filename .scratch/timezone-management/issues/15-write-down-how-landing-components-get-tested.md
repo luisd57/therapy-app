@@ -1,5 +1,7 @@
 # 15 - Write down how landing components get tested
 
+> Moved to #163 on 2026-12-08 (ADR-0011).
+
 **What to build:** the landing app has no jsdom and no `@testing-library/*`, so
 Svelte components are only reachable through Playwright. That is a deliberate
 choice, but nothing records it, so every ticket that touches a component

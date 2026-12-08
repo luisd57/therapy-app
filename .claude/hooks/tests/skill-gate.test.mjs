@@ -47,9 +47,23 @@ const denyEcho = fixture('deny-echo.jsonl', [
   JSON.stringify({ message: { content: 'New ticket files go through /mattpocock-skills:to-tickets or /mattpocock-skills:wayfinder, and neither has run.' } }),
 ]);
 
-const said = (text) => JSON.stringify({ message: { content: text } });
+const said = (text) => JSON.stringify({ type: 'user', message: { role: 'user', content: text } });
+
+// A typed tag that reached the transcript as data, not as the user typing it. Shapes from 2026-12-08.
+const TAG = '<command-name>/mattpocock-skills:to-tickets</command-name>';
+const readFileResult = JSON.stringify({
+  type: 'user',
+  message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_1', content: `const x = '${TAG}';` }] },
+  toolUseResult: { type: 'text', file: { filePath: 'tests/skill-gate.test.mjs', content: `const x = '${TAG}';` } },
+});
+const assistantQuotes = JSON.stringify({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: `The fixture holds ${TAG}.` }] } });
+const writtenByClaude = JSON.stringify({
+  type: 'assistant',
+  message: { role: 'assistant', content: [{ type: 'tool_use', id: 'toolu_2', name: 'Write', input: { file_path: 'x.md', content: TAG } }] },
+});
 const ranBash = (command) => JSON.stringify({ message: { content: [{ name: 'Bash', input: { command } }] } });
 const PR = 'gh pr create --fill';
+const ISSUE = 'gh issue create --title "x" --body-file b.md';
 
 // Claude Code strips a leading `cd <cwd> &&` from input.command but keeps the raw text in
 // wireToolInputs, so one call leaves two copies on one line. Shape seen in a 2026-09-23 transcript.
@@ -316,6 +330,85 @@ const cases = [
       ranBash(PR),
     ]),
     tool_input: { file_path: `${REPO}/.scratch/demo/issues/02-b.md` },
+  }, 'ALLOW'],
+
+  // Tickets and specs are GitHub issues now (ADR-0011), so creating one is the same document gate.
+  ['gh issue create + nothing', {
+    tool_name: 'Bash', transcript_path: empty, tool_input: { command: ISSUE },
+  }, 'DENY', 'ask the user'],
+  ['gh issue create + user typed /to-tickets', {
+    tool_name: 'Bash', transcript_path: typed, tool_input: { command: ISSUE },
+  }, 'ALLOW'],
+  ['gh issue create + user typed /to-spec', {
+    tool_name: 'Bash',
+    transcript_path: fixture('spec-typed.jsonl', [said('<command-name>/mattpocock-skills:to-spec</command-name>')]),
+    tool_input: { command: ISSUE },
+  }, 'ALLOW'],
+  ['gh issue create + user typed /wayfinder', {
+    tool_name: 'Bash',
+    transcript_path: fixture('wayfinder-typed.jsonl', [said('<command-name>/mattpocock-skills:wayfinder</command-name>')]),
+    tool_input: { command: ISSUE },
+  }, 'ALLOW'],
+  ['gh issue create + a success record for Claude\'s own call', {
+    tool_name: 'Bash',
+    transcript_path: fixture('issue-called.jsonl', [ranSkill('mattpocock-skills:to-tickets')]),
+    tool_input: { command: ISSUE },
+  }, 'DENY'],
+  ['gh issue create after a PR, user typed it earlier', {
+    tool_name: 'Bash',
+    transcript_path: fixture('issue-then-pr.jsonl', [
+      said('<command-name>/mattpocock-skills:to-tickets</command-name>'),
+      ranBash(PR),
+    ]),
+    tool_input: { command: ISSUE },
+  }, 'ALLOW'],
+  ['gh issue create chained after cd', {
+    tool_name: 'Bash', transcript_path: empty, tool_input: { command: `cd ${REPO} && ${ISSUE}` },
+  }, 'DENY'],
+  ['gh issue create named inside a commit message', {
+    tool_name: 'Bash', transcript_path: empty,
+    tool_input: { command: 'git commit -m "gate gh issue create"' },
+  }, 'ALLOW'],
+  ['gh issue list is not gated', {
+    tool_name: 'Bash', transcript_path: empty, tool_input: { command: 'gh issue list --label ready-for-agent' },
+  }, 'ALLOW'],
+  ['gh issue edit is not gated', {
+    tool_name: 'Bash', transcript_path: empty, tool_input: { command: 'gh issue edit 154 --body-file b.md' },
+  }, 'ALLOW'],
+
+  // Only the user typing the command counts. The same tag read from a file, quoted by Claude or
+  // written by a tool call is data, and used to clear every user-only gate for the session.
+  ['ticket + tag only inside a Read result', newTicket(fixture('read-tag.jsonl', [readFileResult])), 'DENY'],
+  ['ticket + tag only in Claude\'s own text', newTicket(fixture('quoted-tag.jsonl', [assistantQuotes])), 'DENY'],
+  ['ticket + tag only in a tool call input', newTicket(fixture('written-tag.jsonl', [writtenByClaude])), 'DENY'],
+  ['gh issue create + tag only inside a Read result', {
+    tool_name: 'Bash', transcript_path: fixture('read-tag-issue.jsonl', [readFileResult]), tool_input: { command: ISSUE },
+  }, 'DENY'],
+  ['ticket + tag read, then the user typed it', newTicket(fixture('read-then-typed.jsonl', [readFileResult, said(TAG)])), 'ALLOW'],
+
+  // Each gate names its document once in the deny text.
+  ['ADR + nothing names an ADR file once', {
+    tool_name: 'Write', transcript_path: empty, tool_input: { file_path: `${REPO}/docs/adr/0099-x.md` },
+  }, 'DENY', 'New ADR files go through'],
+  ['ticket + nothing names a ticket file once', newTicket(empty), 'DENY', 'New ticket files go through'],
+
+  // PowerShell is the primary shell on Windows, so both shell gates cover it.
+  ['PowerShell gh issue create + nothing', {
+    tool_name: 'PowerShell', transcript_path: empty, tool_input: { command: ISSUE },
+  }, 'DENY'],
+  ['PowerShell gh issue create + user typed /to-tickets', {
+    tool_name: 'PowerShell', transcript_path: typed, tool_input: { command: ISSUE },
+  }, 'ALLOW'],
+  ['PowerShell gh pr create + nothing', {
+    tool_name: 'PowerShell', transcript_path: empty, tool_input: { command: PR },
+  }, 'DENY', 'has not run in this session'],
+  ['PowerShell gh pr create after a PowerShell code-review', {
+    tool_name: 'PowerShell',
+    transcript_path: fixture('ps-reviewed.jsonl', [ranSkill('mattpocock-skills:code-review')]),
+    tool_input: { command: PR },
+  }, 'ALLOW'],
+  ['PowerShell unrelated command', {
+    tool_name: 'PowerShell', transcript_path: empty, tool_input: { command: 'git status; gh issue view 154' },
   }, 'ALLOW'],
 ];
 

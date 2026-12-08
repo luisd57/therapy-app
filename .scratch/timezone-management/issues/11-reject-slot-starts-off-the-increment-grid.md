@@ -1,5 +1,7 @@
 # 11 - Reject Slot starts that are not on the increment grid
 
+> Moved to #160 on 2026-12-08 (ADR-0011).
+
 **What to build:** A Slot Lock or Appointment request can only name a Slot start
 the system actually offers.
 

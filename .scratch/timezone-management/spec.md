@@ -1,5 +1,7 @@
 # Timezone Management
 
+> Moved to #153 on 2026-12-08 (ADR-0011). The open tickets are its sub-issues.
+
 Status: in progress. Per-ticket state is in `issues/`, the summary in `docs/STATUS.md`.
 
 Related decisions: ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005

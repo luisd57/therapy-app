@@ -1,5 +1,7 @@
 # 09 - Update and run the landing end-to-end suite
 
+> Moved to #158 on 2026-12-08 (ADR-0011).
+
 **What to build:** The public reservation flow is verified end to end against the
 timezone-aware browser - and confirmed green rather than assumed.
 

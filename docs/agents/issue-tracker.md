@@ -1,38 +1,62 @@
-# Issue tracker: Local Markdown
+# Issue tracker: GitHub issues
 
-Issues and specs for this repo live as markdown files in `.scratch/`.
+Issues and specs live as GitHub issues on `luisd57/therapy-app`, read and written with `gh`. See
+ADR-0011 for why, and what was lost in the move.
 
-There is a GitHub remote (`luisd57/therapy-app`), but issues are deliberately
-tracked in-repo: this is a solo project, and keeping specs next to the code they
-describe means they travel with the branch that implements them.
+`.scratch/` holds the efforts tracked before 2026-12-08. They are frozen records: read them, never
+add tickets there.
 
 ## Conventions
 
-- One feature per directory: `.scratch/<feature-slug>/`
-- The spec is `.scratch/<feature-slug>/spec.md`
-- Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` - never a single combined tickets file
-- Triage state is recorded as a `**Status:**` line near the top of each issue file (see `triage-labels.md` for the role strings). Bolded, matching the `to-tickets` template that writes it - a plain `Status:` will not be found by anything scanning for the frontier
-- `**Blocked by:**` holds `None - can start immediately.` or ticket numbers only (`04, 08`). Soft ordering and "not blocked by" notes go in the body, where a frontier scan cannot mistake a number in them for a blocker
-- A finished ticket ends at `**Status:** resolved` with a `**Resolved by:**` line naming the PR, its verified acceptance criteria ticked, and the file kept. The `/done` skill does this alongside the `docs/STATUS.md` update
-- A resolved ticket is a frozen record, and says so in one line under its title: `> Frozen record, resolved <date>.` When a later change makes a fact in it false, extend that line with `Superseded since: <what changed>` rather than rewriting the body. A fact that was wrong when written is corrected in place
-- Comments and conversation history append to the bottom of the file under a `## Comments` heading
-- A count or file path quoted in a spec or ticket carries the date it was taken. These files are frozen markdown and nothing recomputes them, so a neighbouring effort landing silently invalidates them while they still read as current. Re-measure before acting on one
+- One feature per **parent issue**, holding the spec. Its title is the feature name
+- One **sub-issue** per ticket, attached to the parent with the sub-issues API. Never a single
+  combined tickets issue
+- Triage state is a label (see `triage-labels.md`). Exactly one triage label per open issue
+- `**Blocked by:**` near the top of the body holds `None - can start immediately.` or issue
+  references only (`#160, #162`). Soft ordering and "not blocked by" notes go in the body, where a
+  frontier scan cannot mistake a number in them for a blocker
+- A finished ticket is closed with a comment `Resolved by #NN` naming the PR, its verified
+  acceptance criteria ticked in the body first. The `/done` skill does this alongside the
+  `docs/STATUS.md` update
+- A closed ticket is a frozen record. When a later change makes a fact in it false, add a comment
+  starting `Superseded since:` rather than editing the body. A fact that was wrong when written is
+  corrected in place
+- Discussion goes in issue comments
+- A count or file path quoted in a spec or ticket carries the date it was taken. Nothing recomputes
+  them, so a neighbouring effort landing silently invalidates them while they still read as
+  current. Re-measure before acting on one
+
+## Commands
+
+- Parent: `gh issue create --title "<feature>" --body-file <spec.md>`
+- Ticket: `gh issue create --title "<ticket>" --label ready-for-agent --body-file <ticket.md>`,
+  then attach it:
+  `gh api -X POST repos/luisd57/therapy-app/issues/<parent>/sub_issues -F sub_issue_id=<id>`,
+  where `<id>` is the ticket's database id from `gh api repos/luisd57/therapy-app/issues/<n> --jq .id`,
+  not its number
+- List a feature's tickets: `gh api repos/luisd57/therapy-app/issues/<parent>/sub_issues`
+- Body files go in the session scratchpad, not in the repo
 
 ## When a skill says "publish to the issue tracker"
 
-Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).
+Create the parent issue if the feature has none, then one sub-issue per ticket.
 
 ## When a skill says "fetch the relevant ticket"
 
-Read the file at the referenced path. The user will normally pass the path or the issue number directly.
+`gh issue view <n> --comments`. The user will normally pass the issue number directly.
 
 ## Wayfinding operations
 
-Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
+Used by `/wayfinder`. The **map** is a parent issue with one **child** sub-issue per ticket.
 
-- **Map**: `.scratch/<effort>/map.md` - the Notes / Decisions-so-far / Fog body.
-- **Child ticket**: `.scratch/<effort>/issues/NN-<slug>.md`, numbered from `01`, with the question in the body. A `**Type:**` line records the ticket type (`research`/`prototype`/`grilling`/`task`), and a `**Status:**` line records `claimed` or `resolved`.
-- **Blocking**: a `**Blocked by:** NN, NN` line near the top. A ticket is unblocked when every file it lists is `resolved`.
-- **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed. First by number wins.
-- **Claim**: set `**Status:** claimed` and save before any work.
-- **Resolve**: append the answer under an `## Answer` heading, set `**Status:** resolved`, then append a context pointer (gist + link) to the map's Decisions-so-far in `map.md`.
+- **Map**: a parent issue labelled `wayfinder-map`, body holding Notes / Decisions-so-far / Fog.
+  An effort that already has a spec parent uses that issue as the map and adds the label.
+- **Child ticket**: a sub-issue of the map with the question in the body. A `type:research`,
+  `type:prototype`, `type:grilling` or `type:task` label records the ticket type.
+- **Blocking**: the `**Blocked by:** #NN, #NN` line. A ticket is unblocked when every issue it lists
+  is closed.
+- **Frontier**: the map's open sub-issues that are unblocked and not labelled `claimed`. Lowest
+  issue number wins.
+- **Claim**: add the `claimed` label before any work.
+- **Resolve**: comment the answer under an `## Answer` heading, close the issue, then add a context
+  pointer (gist + link) to Decisions-so-far in the map's body.

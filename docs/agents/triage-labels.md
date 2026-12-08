@@ -1,6 +1,6 @@
 # Triage Labels
 
-The skills speak in terms of five canonical triage roles. This file maps those roles to the actual label strings used in this repo's issue tracker.
+The skills speak in terms of five canonical triage roles. This file maps those roles to the GitHub labels used in this repo.
 
 | Label in mattpocock/skills | Label in our tracker | Meaning                                  |
 | -------------------------- | -------------------- | ---------------------------------------- |
@@ -10,8 +10,8 @@ The skills speak in terms of five canonical triage roles. This file maps those r
 | `ready-for-human`          | `ready-for-human`    | Requires human implementation            |
 | `wontfix`                  | `wontfix`            | Will not be actioned                     |
 
-When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
+When a skill mentions a role (e.g. "apply the AFK-ready triage label"), apply the corresponding label.
 
-Issues are local markdown, so a label is the value of the `**Status:**` line in the issue file rather than a tracker-side label.
+A finished ticket is a closed issue, not a label. A wayfinder ticket being worked carries `claimed`, and its type is a `type:*` label (see `issue-tracker.md`).
 
-Two more values appear outside triage: `resolved` for a finished ticket (see `issue-tracker.md`), and `claimed` for a wayfinder ticket being worked.
+Tickets in `.scratch/` predate the move and record the same roles as a `**Status:**` line.

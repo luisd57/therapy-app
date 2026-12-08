@@ -1,5 +1,7 @@
 # 04 - Switch sessions to 90 minutes
 
+> Moved to #154 on 2026-12-08 (ADR-0011).
+
 **What to build:** Slots reflect the Therapist's real session length of one hour
 thirty, rather than the 50 minutes the system was configured with.
 

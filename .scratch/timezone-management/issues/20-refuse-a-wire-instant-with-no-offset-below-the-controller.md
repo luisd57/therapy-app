@@ -1,5 +1,7 @@
 # 20 - Refuse a wire Instant with no offset below the controller
 
+> Moved to #168 on 2026-12-08 (ADR-0011).
+
 **What to build:** a slot start or an exception time that arrives as text with no
 offset is refused wherever it enters the Application layer, not only at the HTTP edge.
 
