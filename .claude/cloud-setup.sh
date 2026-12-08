@@ -79,7 +79,27 @@ JWT_COOKIE_SECURE=false
 CORS_ALLOW_ORIGIN='^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$'
 EOF
 
-composer install --no-interaction --prefer-dist --no-progress
+# The session's GitHub proxy refuses api.github.com zipballs for repos not attached to the session,
+# which is every package, but plain git clones of public repos pass. So packages install from source.
+composer config -g use-github-api false
+# phpstan/phpstan has no git source, only a zipball. Build that zip from a git fetch at the locked
+# commit and put it where composer's cache looks for it: <cache-files-dir>/<name>/sha1(<dist url>).zip.
+seed_dist_from_git() {
+  local name="$1" url ref cache work
+  url="$(php -r '$l=json_decode(file_get_contents("composer.lock"),true); foreach(array_merge($l["packages"],$l["packages-dev"]) as $p){ if($p["name"]===$argv[1]) echo $p["dist"]["url"]; }' "$name")"
+  ref="${url##*/}"
+  cache="$(composer config -g cache-files-dir)/$name/$(php -r 'echo sha1($argv[1]);' "$url").zip"
+  [ -n "$url" ] && [ ! -f "$cache" ] || return 0
+  work="$(mktemp -d)"
+  git -C "$work" init -q
+  retry git -C "$work" fetch -q --depth 1 "https://github.com/$name.git" "$ref"
+  mkdir -p "$(dirname "$cache")"
+  git -C "$work" archive --format=zip --prefix="${name//\//-}/" -o "$cache" FETCH_HEAD
+  rm -rf "$work"
+}
+seed_dist_from_git phpstan/phpstan
+
+composer install --no-interaction --prefer-source --no-progress
 php bin/console lexik:jwt:generate-keypair --skip-if-exists --no-interaction
 php bin/console doctrine:database:create --if-not-exists --no-interaction
 php bin/console doctrine:migrations:migrate --no-interaction --all-or-nothing
