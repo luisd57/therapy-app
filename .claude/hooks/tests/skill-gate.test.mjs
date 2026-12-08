@@ -363,6 +363,12 @@ const cases = [
     tool_name: 'Bash', transcript_path: empty, tool_input: { command: 'gh issue edit 154 --body-file b.md' },
   }, 'ALLOW'],
 
+  // Each gate names its document once in the deny text.
+  ['ADR + nothing names an ADR file once', {
+    tool_name: 'Write', transcript_path: empty, tool_input: { file_path: `${REPO}/docs/adr/0099-x.md` },
+  }, 'DENY', 'New ADR files go through'],
+  ['ticket + nothing names a ticket file once', newTicket(empty), 'DENY', 'New ticket files go through'],
+
   // PowerShell is the primary shell on Windows, so both shell gates cover it.
   ['PowerShell gh issue create + nothing', {
     tool_name: 'PowerShell', transcript_path: empty, tool_input: { command: ISSUE },

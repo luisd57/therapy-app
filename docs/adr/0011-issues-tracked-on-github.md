@@ -14,16 +14,19 @@ Efforts already finished in `.scratch/` are not migrated. Their files are cited 
 
 ## Why
 
-Tickets in `.scratch/` travelled with the branch, which suited a solo project, but they cannot be
-linked from a PR, closed by a merge, or read from a phone without opening the repo. Sub-issues give
-the wayfinder map and its children a native shape, where in markdown the frontier was a text scan.
+The maintainer wants issues on GitHub. Tickets in `.scratch/` travelled with the branch, which
+suited a solo project, but they cannot be linked from a PR or read without opening the repo.
+Sub-issues give the wayfinder map and its children a native shape, where in markdown the frontier
+was a text scan.
 
 ## What is lost
 
 `ticket-duplicate.mjs` warns when a new ticket file restates an open one. It reads `.scratch/`
 only, and porting it would put a network call inside a hook, so GitHub issues have no duplicate
-check. `skill-gate.mjs` still makes ticket writing go through `to-tickets` or `wayfinder`, now for
-`gh issue create` too.
+check. The 15 moved `.scratch` files keep their open status line, so that hook and
+`tracker-match.mjs` still match them, and the pointer under each title leads to the issue.
+`skill-gate.mjs` makes `gh issue create` go through `to-spec`, `to-tickets` or `wayfinder`, as
+new `.scratch` files did.
 
 A `**Blocked by:** #NN` line stays in the issue body rather than using GitHub's dependency feature,
 so the frontier stays something a single `gh issue list` plus a text read can compute.

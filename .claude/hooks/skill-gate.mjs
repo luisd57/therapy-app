@@ -63,7 +63,8 @@ const DOC_GATES = [
   },
 ];
 
-// Tickets and specs are GitHub issues since ADR-0011, so `gh issue create` is the same document gate.
+// Tickets and specs are GitHub issues since ADR-0011, so `gh issue create` is
+// the same document gate.
 const ISSUE_GATE = {
   skills: ['mattpocock-skills:to-spec', 'mattpocock-skills:to-tickets', 'mattpocock-skills:wayfinder'],
   noun: 'issue',
@@ -112,7 +113,7 @@ function denyDocument(gate) {
         `Those skills are user-invocable only, so you cannot start one yourself: stop and ask the ` +
         `user to run the one that fits. Do not hand-write the ${gate.noun} instead. ` +
         `Editing an existing ${gate.noun} is not gated - only creating a new one.`
-      : `New ${gate.noun} files go through ${commands}, which has not run in this session. ` +
+      : `New ${gate.noun}s go through ${commands}, which has not run in this session. ` +
         `Invoke it and let it write the file. ` +
         `Editing an existing ${gate.noun} is not gated - only creating a new one.`
   );
@@ -196,7 +197,7 @@ if (tool === 'Bash' || tool === 'PowerShell') {
   if (body === null) allow();
 
   if (createsIssue) {
-    if (ISSUE_GATE.skills.some((skill) => skillIndex(body, skill, true) >= 0)) allow();
+    if (ISSUE_GATE.skills.some((skill) => skillIndex(body, skill, ISSUE_GATE.userOnly) >= 0)) allow();
     denyDocument(ISSUE_GATE);
   }
 
