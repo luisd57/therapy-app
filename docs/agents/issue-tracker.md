@@ -34,7 +34,12 @@ add tickets there.
   `gh api -X POST repos/luisd57/therapy-app/issues/<parent>/sub_issues -F sub_issue_id=<id>`,
   where `<id>` is the ticket's database id from `gh api repos/luisd57/therapy-app/issues/<n> --jq .id`,
   not its number
-- List a feature's tickets: `gh api repos/luisd57/therapy-app/issues/<parent>/sub_issues`
+- List a feature's tickets, in work order:
+  `gh api --paginate repos/luisd57/therapy-app/issues/<parent>/sub_issues --jq '.[] | [.number, .state, .title] | @tsv'`.
+  Without `--paginate` the list stops at 30 with no warning.
+  Always pass `--jq` to `gh api`: the raw response carries every user object and URL, about 40k
+  tokens for 15 sub-issues (measured 2026-12-08). Keep double quotes out of the filter, Windows
+  PowerShell strips them and gh fails on the split arguments
 - Body files go in the session scratchpad, not in the repo
 
 ## When a skill says "publish to the issue tracker"
@@ -43,7 +48,11 @@ Create the parent issue if the feature has none, then one sub-issue per ticket.
 
 ## When a skill says "fetch the relevant ticket"
 
-`gh issue view <n> --comments`. The user will normally pass the issue number directly.
+`gh issue view <n> --json title,body,comments --jq '.title, .body, (.comments[].body)'`. The user
+will normally pass the issue number directly.
+
+Not `gh issue view <n> --comments`: outside a terminal it prints the comments only and drops the
+body, so a ticket with no comments comes back empty.
 
 ## Wayfinding operations
 
