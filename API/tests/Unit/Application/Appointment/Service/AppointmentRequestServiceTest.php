@@ -19,6 +19,7 @@ use App\Domain\Appointment\Service\AvailabilityComputerInterface;
 use App\Domain\Appointment\Enum\AppointmentModality;
 use App\Domain\Appointment\Id\SlotLockId;
 use App\Domain\Appointment\ValueObject\TimeSlot;
+use App\Domain\Appointment\Exception\InvalidInstantException;
 use App\Domain\User\Entity\User;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use App\Domain\User\ValueObject\Email;
@@ -148,8 +149,9 @@ final class AppointmentRequestServiceTest extends TestCase
             ->expects($this->once())
             ->method('sendNewRequestAlertToTherapist');
 
+        // Caracas text for 09:00 UTC, so a parse that drops the offset fails the start check.
         $result = $this->service->requestAppointment(
-            slotStartTime: '2025-06-02T09:00:00+00:00',
+            slotStartTime: '2025-06-02T05:00:00-04:00',
             modality: 'ONLINE',
             fullName: 'Jane Doe',
             phone: '+1234567890',
@@ -165,10 +167,27 @@ final class AppointmentRequestServiceTest extends TestCase
         $this->assertSame('Berlin', $result->city);
         $this->assertSame('Germany', $result->country);
         $this->assertNull($result->patientId);
+        $this->assertSame('2025-06-02T09:00:00+00:00', $result->startTime);
         $this->assertSame('2026-06-15T12:00:00+00:00', $result->createdAt);
         // A past Slot is only refused if the availability check gets the injected clock's instant.
         $this->assertInstanceOf(\DateTimeImmutable::class, $this->availabilityNow);
         self::assertInstantIs('2026-06-15T12:00:00+00:00', $this->availabilityNow);
+    }
+
+    public function testRefusesASlotStartWithNoOffset(): void
+    {
+        $this->appointmentRepository->expects($this->never())->method('save');
+
+        $this->expectException(InvalidInstantException::class);
+        $this->service->requestAppointment(
+            slotStartTime: '2025-06-02T09:00:00',
+            modality: 'ONLINE',
+            fullName: 'Jane Doe',
+            phone: '+1234567890',
+            email: 'jane@example.com',
+            city: 'Berlin',
+            country: 'Germany',
+        );
     }
 
     public function testRequestAppointmentPassesRequesterTimezoneToBothEmails(): void

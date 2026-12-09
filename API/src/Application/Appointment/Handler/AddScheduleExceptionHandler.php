@@ -6,6 +6,7 @@ namespace App\Application\Appointment\Handler;
 
 use App\Application\Appointment\DTO\Input\AddScheduleExceptionInputDTO;
 use App\Application\Appointment\DTO\Output\ScheduleExceptionOutputDTO;
+use App\Application\Shared\InstantParser;
 use App\Domain\Appointment\Entity\ScheduleException;
 use App\Domain\Appointment\Repository\ScheduleExceptionRepositoryInterface;
 use App\Domain\Appointment\Service\PracticeTimezoneProviderInterface;
@@ -13,7 +14,6 @@ use App\Domain\Appointment\Id\ExceptionId;
 use App\Domain\User\Id\UserId;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use Symfony\Component\Clock\ClockInterface;
-use DateTimeImmutable;
 
 final readonly class AddScheduleExceptionHandler
 {
@@ -28,8 +28,8 @@ final readonly class AddScheduleExceptionHandler
     public function __invoke(AddScheduleExceptionInputDTO $dto): ScheduleExceptionOutputDTO
     {
         $therapist = $this->userRepository->getByIdOrFail(UserId::fromString($dto->therapistId));
-        $startDateTime = new DateTimeImmutable($dto->startDateTime);
-        $endDateTime = new DateTimeImmutable($dto->endDateTime);
+        $startDateTime = InstantParser::fromIso8601($dto->startDateTime);
+        $endDateTime = InstantParser::fromIso8601($dto->endDateTime);
 
         $exception = ScheduleException::create(
             id: ExceptionId::generate(),

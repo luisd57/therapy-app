@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Appointment\Service;
 
 use App\Application\Appointment\DTO\Output\AppointmentOutputDTO;
+use App\Application\Shared\InstantParser;
 use App\Domain\Appointment\Entity\Appointment;
 use App\Domain\Appointment\Exception\InvalidLockTokenException;
 use App\Domain\Appointment\Exception\SlotNotAvailableException;
@@ -59,7 +60,7 @@ final readonly class AppointmentRequestService implements AppointmentRequestServ
         ?string $requesterTimezone = null,
     ): AppointmentOutputDTO {
         $now = $this->clock->now();
-        $startTime = new DateTimeImmutable($slotStartTime);
+        $startTime = InstantParser::fromIso8601($slotStartTime);
         $appointmentModality = AppointmentModality::from($modality);
         $emailVO = Email::fromString($email);
         $phoneVO = Phone::fromString($phone);

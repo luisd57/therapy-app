@@ -9,12 +9,14 @@ use App\Application\Appointment\Handler\AddScheduleExceptionHandler;
 use App\Domain\Appointment\Entity\ScheduleException;
 use App\Domain\Appointment\Repository\ScheduleExceptionRepositoryInterface;
 use App\Domain\Appointment\Service\PracticeTimezoneProviderInterface;
+use App\Domain\Appointment\Exception\InvalidInstantException;
 use Symfony\Component\Clock\ClockInterface;
 use App\Domain\User\Entity\User;
 use App\Domain\User\Id\UserId;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use App\Tests\Helper\DomainTestHelper;
 use DateTimeZone;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -67,9 +69,33 @@ final class AddScheduleExceptionHandlerTest extends TestCase
         $this->assertSame('Personal day off', $result->reason);
         $this->assertFalse($result->isAllDay);
         $this->assertNotEmpty($result->id);
-        $this->assertNotEmpty($result->startDateTime);
-        $this->assertNotEmpty($result->endDateTime);
+        $this->assertSame('2026-06-01T13:00:00+00:00', $result->startDateTime);
+        $this->assertSame('2026-06-01T21:00:00+00:00', $result->endDateTime);
         $this->assertNotEmpty($result->createdAt);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function rangesWithOneEndMissingItsOffset(): iterable
+    {
+        yield 'start' => ['2026-06-01T09:00:00', '2026-06-01T17:00:00-04:00'];
+        yield 'end' => ['2026-06-01T09:00:00-04:00', '2026-06-01T17:00:00'];
+    }
+
+    #[DataProvider('rangesWithOneEndMissingItsOffset')]
+    public function testRefusesATimeWithNoOffset(string $startDateTime, string $endDateTime): void
+    {
+        $this->exceptionRepository->expects($this->never())->method('save');
+
+        $this->expectException(InvalidInstantException::class);
+        $this->handler->__invoke(new AddScheduleExceptionInputDTO(
+            therapistId: UserId::generate()->getValue(),
+            startDateTime: $startDateTime,
+            endDateTime: $endDateTime,
+            reason: 'Away',
+            isAllDay: false,
+        ));
     }
 
     public function testAllDayExceptionIsSnappedToThePracticeDayBeforeItIsSaved(): void

@@ -12,6 +12,7 @@ use App\Domain\Appointment\Repository\AppointmentRepositoryInterface;
 use App\Domain\Appointment\Repository\ScheduleExceptionRepositoryInterface;
 use App\Domain\Appointment\Repository\TherapistScheduleRepositoryInterface;
 use App\Domain\Appointment\Service\AvailabilityComputerInterface;
+use App\Domain\Appointment\Exception\InvalidInstantException;
 use App\Tests\Helper\DomainTestHelper;
 use App\Tests\Helper\UsesUtcInstants;
 use Symfony\Component\Clock\ClockInterface;
@@ -20,6 +21,7 @@ use App\Domain\User\Entity\User;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use App\Domain\User\Id\UserId;
 use Doctrine\Common\Collections\ArrayCollection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -135,6 +137,25 @@ final class GetAvailableSlotsHandlerTest extends TestCase
         $this->assertSame('America/Caracas', $result->practiceTimezone);
         $this->assertCount(1, $result->slots);
         $this->assertSame('2025-06-02T13:00:00+00:00', $result->slots->get(0)?->startTime);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function windowsWithOneEndMissingItsOffset(): iterable
+    {
+        yield 'from' => ['2025-06-02T00:00:00', '2025-06-03T00:00:00-04:00'];
+        yield 'to' => ['2025-06-02T00:00:00-04:00', '2025-06-03T00:00:00'];
+    }
+
+    #[DataProvider('windowsWithOneEndMissingItsOffset')]
+    public function testRefusesAWindowEndWithNoOffset(string $from, string $to): void
+    {
+        $this->userRepository->method('findSingleTherapist')->willReturn($this->createTherapist());
+        $this->availabilityComputer->expects($this->never())->method('computeAvailableSlots');
+
+        $this->expectException(InvalidInstantException::class);
+        $this->handler->__invoke(new GetAvailableSlotsInputDTO(from: $from, to: $to));
     }
 
     public function testHandleWithModalityFilter(): void

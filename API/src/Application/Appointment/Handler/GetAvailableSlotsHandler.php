@@ -12,13 +12,13 @@ use App\Domain\Appointment\Repository\ScheduleExceptionRepositoryInterface;
 use App\Domain\Appointment\Repository\TherapistScheduleRepositoryInterface;
 use App\Application\Appointment\Service\SlotGenerationRulesFactory;
 use App\Application\Shared\InstantFormatter;
+use App\Application\Shared\InstantParser;
 use App\Domain\Appointment\Service\AvailabilityComputerInterface;
 use App\Domain\Appointment\Service\AvailabilityContext;
 use App\Domain\Appointment\Service\PracticeTimezoneProviderInterface;
 use App\Domain\Appointment\Enum\AppointmentModality;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use Symfony\Component\Clock\ClockInterface;
-use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 
 final readonly class GetAvailableSlotsHandler
@@ -42,8 +42,8 @@ final readonly class GetAvailableSlotsHandler
 
         // The window is a pair of instants chosen by the client, so its own week
         // boundaries are honoured rather than being snapped to practice days.
-        $from = new DateTimeImmutable($dto->from);
-        $to = new DateTimeImmutable($dto->to);
+        $from = InstantParser::fromIso8601($dto->from);
+        $to = InstantParser::fromIso8601($dto->to);
 
         $modalityFilter = $dto->modality !== null
             ? AppointmentModality::from($dto->modality)
