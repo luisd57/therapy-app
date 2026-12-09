@@ -1,11 +1,17 @@
 // Timezone-aware date helpers, mirroring landing/src/utils/dates.ts.
 // Native Intl only: it knows the IANA database and daylight saving, a fixed offset does not.
 
-/** The dashboard's Viewer Zone. Kept equal to the API's PRACTICE_TIMEZONE by hand, nothing syncs them. */
+/** The dashboard's Viewer Zone. scripts/config-agreement.test.mjs fails CI if it drifts from the API's. */
 const PRACTICE_TIMEZONE: string = 'America/Caracas';
 
-/** Dates render in Spanish whatever the browser's language. */
-const DASHBOARD_LOCALE: string = 'es-ES';
+/**
+ * The browser's locale when it is Spanish, so es-VE gets "7:00 p. m." and es-ES "19:00".
+ * Copy is Spanish, so any other language falls back to es-ES.
+ */
+export function resolveLocale(): string {
+  const locale: string = navigator.language;
+  return locale.startsWith('es') ? locale : 'es-ES';
+}
 
 export type InstantStyle = 'dateTime' | 'date';
 
@@ -14,8 +20,9 @@ export function formatInstant(
   instant: string,
   style: InstantStyle,
   timeZone: string = PRACTICE_TIMEZONE,
+  locale: string = resolveLocale(),
 ): string {
-  return new Intl.DateTimeFormat(DASHBOARD_LOCALE, {
+  return new Intl.DateTimeFormat(locale, {
     timeZone,
     dateStyle: 'medium',
     timeStyle: style === 'dateTime' ? 'short' : undefined,

@@ -1,4 +1,4 @@
-import { formatInstant, offsetHoursBetween } from './dates';
+import { formatInstant, offsetHoursBetween, resolveLocale } from './dates';
 
 // The therapist is in America/Caracas (UTC-4, no daylight saving). Most patients
 // are in Europe/Madrid, UTC+1 in winter and UTC+2 in summer.
@@ -21,6 +21,31 @@ describe('formatInstant', (): void => {
 
   it('defaults to the Practice Timezone', (): void => {
     expect(formatInstant('2026-12-09T02:00:00+00:00', 'dateTime')).toBe('8 dic 2026, 22:00');
+  });
+
+  it('follows a Venezuelan locale into a 12-hour clock', (): void => {
+    // Some ICU versions put a no-break space inside "p. m.", so match any whitespace there.
+    expect(formatInstant('2026-06-05T23:00:00+00:00', 'dateTime', CARACAS, 'es-VE')).toMatch(
+      /^5 jun\. 2026, 7:00\sp\.\sm\.$/,
+    );
+  });
+});
+
+describe('resolveLocale', (): void => {
+  afterEach((): void => {
+    vi.restoreAllMocks();
+  });
+
+  it('keeps a Spanish browser locale', (): void => {
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('es-VE');
+
+    expect(resolveLocale()).toBe('es-VE');
+  });
+
+  it('falls back to es-ES for any other language', (): void => {
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-US');
+
+    expect(resolveLocale()).toBe('es-ES');
   });
 });
 

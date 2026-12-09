@@ -29,10 +29,12 @@ test('happy path: therapist invites → patient registers → row flips to Used 
     page.getByRole('row').filter({ hasText: patientEmail }).first(),
   ).toContainText('Pending');
 
-  // Spanish medium date with a 24-hour time, as the shared date utility renders it.
+  // Spanish medium date and time as the shared date utility renders it. The clock follows the browser's Spanish locale.
   await expect(
     page.getByRole('row').filter({ hasText: patientEmail }).first().locator('td.mat-column-created_at'),
-  ).toHaveText(/^\d{1,2} (ene|feb|mar|abr|may|jun|jul|ago|sept|oct|nov|dic) \d{4}, \d{1,2}:\d{2}$/);
+  ).toHaveText(
+    /^\d{1,2} (ene|feb|mar|abr|may|jun|jul|ago|sept|oct|nov|dic)\.? \d{4}, \d{1,2}:\d{2}(\s[ap]\.\sm\.)?$/,
+  );
 
   // Patient consumes the token in a SEPARATE context with no cookies.
   const token: string = await fetchLatestTokenFor(request, patientEmail);
