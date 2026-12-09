@@ -7,7 +7,7 @@ namespace App\Application\Appointment\Handler;
 use App\Application\Appointment\DTO\Input\LockSlotInputDTO;
 use App\Application\Appointment\DTO\Output\SlotLockOutputDTO;
 use App\Application\Appointment\Service\SlotGenerationRulesFactory;
-use App\Application\Shared\WireInstant;
+use App\Application\Shared\InstantParser;
 use App\Domain\Appointment\Entity\SlotLock;
 use App\Domain\Appointment\Exception\SlotNotAvailableException;
 use App\Domain\Appointment\Repository\SlotLockRepositoryInterface;
@@ -31,7 +31,7 @@ final readonly class LockSlotHandler
     public function __invoke(LockSlotInputDTO $dto): SlotLockOutputDTO
     {
         $now = $this->clock->now();
-        $startTime = WireInstant::parse($dto->slotStartTime);
+        $startTime = InstantParser::fromIso8601($dto->slotStartTime);
         $modality = AppointmentModality::from($dto->modality);
         $timeSlot = TimeSlot::create($startTime, $this->slotGenerationRulesFactory->create()->durationMinutes);
 

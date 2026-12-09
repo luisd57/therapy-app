@@ -9,13 +9,14 @@ use App\Application\Appointment\Handler\AddScheduleExceptionHandler;
 use App\Domain\Appointment\Entity\ScheduleException;
 use App\Domain\Appointment\Repository\ScheduleExceptionRepositoryInterface;
 use App\Domain\Appointment\Service\PracticeTimezoneProviderInterface;
-use App\Domain\Exception\InvalidInstantException;
+use App\Domain\Appointment\Exception\InvalidInstantException;
 use Symfony\Component\Clock\ClockInterface;
 use App\Domain\User\Entity\User;
 use App\Domain\User\Id\UserId;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use App\Tests\Helper\DomainTestHelper;
 use DateTimeZone;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -73,29 +74,25 @@ final class AddScheduleExceptionHandlerTest extends TestCase
         $this->assertNotEmpty($result->createdAt);
     }
 
-    public function testRefusesAStartWithNoOffset(): void
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function rangesWithOneEndMissingItsOffset(): iterable
     {
-        $this->exceptionRepository->expects($this->never())->method('save');
-
-        $this->expectException(InvalidInstantException::class);
-        $this->handler->__invoke(new AddScheduleExceptionInputDTO(
-            therapistId: UserId::generate()->getValue(),
-            startDateTime: '2026-06-01T09:00:00',
-            endDateTime: '2026-06-01T17:00:00-04:00',
-            reason: 'Away',
-            isAllDay: false,
-        ));
+        yield 'start' => ['2026-06-01T09:00:00', '2026-06-01T17:00:00-04:00'];
+        yield 'end' => ['2026-06-01T09:00:00-04:00', '2026-06-01T17:00:00'];
     }
 
-    public function testRefusesAnEndWithNoOffset(): void
+    #[DataProvider('rangesWithOneEndMissingItsOffset')]
+    public function testRefusesATimeWithNoOffset(string $startDateTime, string $endDateTime): void
     {
         $this->exceptionRepository->expects($this->never())->method('save');
 
         $this->expectException(InvalidInstantException::class);
         $this->handler->__invoke(new AddScheduleExceptionInputDTO(
             therapistId: UserId::generate()->getValue(),
-            startDateTime: '2026-06-01T09:00:00-04:00',
-            endDateTime: '2026-06-01T17:00:00',
+            startDateTime: $startDateTime,
+            endDateTime: $endDateTime,
             reason: 'Away',
             isAllDay: false,
         ));

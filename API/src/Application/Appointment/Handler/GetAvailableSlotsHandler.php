@@ -12,7 +12,7 @@ use App\Domain\Appointment\Repository\ScheduleExceptionRepositoryInterface;
 use App\Domain\Appointment\Repository\TherapistScheduleRepositoryInterface;
 use App\Application\Appointment\Service\SlotGenerationRulesFactory;
 use App\Application\Shared\InstantFormatter;
-use App\Application\Shared\WireInstant;
+use App\Application\Shared\InstantParser;
 use App\Domain\Appointment\Service\AvailabilityComputerInterface;
 use App\Domain\Appointment\Service\AvailabilityContext;
 use App\Domain\Appointment\Service\PracticeTimezoneProviderInterface;
@@ -42,8 +42,8 @@ final readonly class GetAvailableSlotsHandler
 
         // The window is a pair of instants chosen by the client, so its own week
         // boundaries are honoured rather than being snapped to practice days.
-        $from = WireInstant::parse($dto->from);
-        $to = WireInstant::parse($dto->to);
+        $from = InstantParser::fromIso8601($dto->from);
+        $to = InstantParser::fromIso8601($dto->to);
 
         $modalityFilter = $dto->modality !== null
             ? AppointmentModality::from($dto->modality)

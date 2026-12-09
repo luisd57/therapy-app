@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Exception;
+namespace App\Domain\Appointment\Exception;
+
+use App\Domain\Exception\DomainException;
 
 final class InvalidInstantException extends DomainException
 {
-    public function __construct(string $message = 'Invalid instant.', string $errorCode = 'INVALID_INSTANT')
+    public function __construct(string $message = 'Invalid Instant.', string $errorCode = 'INVALID_INSTANT')
     {
         parent::__construct(
             message: $message,
@@ -14,7 +16,7 @@ final class InvalidInstantException extends DomainException
         );
     }
 
-    public static function fromWireText(string $text): self
+    public static function notAnInstant(string $text): self
     {
         return new self("'{$text}' is not an ISO-8601 instant with an offset.");
     }

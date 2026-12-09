@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Http\Controller;
 
-use App\Application\Shared\WireInstant;
-use App\Domain\Exception\InvalidInstantException;
+use App\Application\Shared\InstantParser;
+use App\Domain\Appointment\Exception\InvalidInstantException;
 use App\Domain\User\ValueObject\Timezone;
 
 trait ValidationHelperTrait
@@ -22,13 +22,13 @@ trait ValidationHelperTrait
     }
 
     /**
-     * Delegates to WireInstant so the handlers below refuse exactly what this refuses.
+     * Delegates to InstantParser, so the Application handlers refuse exactly what this refuses.
      * Offset-less input is rejected, not guessed: picking a zone silently is the bug to avoid.
      */
     protected function isValidInstant(string $instant): bool
     {
         try {
-            WireInstant::parse($instant);
+            InstantParser::fromIso8601($instant);
 
             return true;
         } catch (InvalidInstantException) {

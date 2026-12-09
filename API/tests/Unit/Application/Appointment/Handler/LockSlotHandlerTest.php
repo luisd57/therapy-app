@@ -13,7 +13,7 @@ use App\Domain\Appointment\Repository\SlotLockRepositoryInterface;
 use App\Domain\Appointment\Enum\AppointmentModality;
 use App\Domain\Appointment\Id\SlotLockId;
 use App\Domain\Appointment\ValueObject\TimeSlot;
-use App\Domain\Exception\InvalidInstantException;
+use App\Domain\Appointment\Exception\InvalidInstantException;
 use App\Domain\User\Service\TokenGeneratorInterface;
 use App\Infrastructure\Config\EnvPracticeTimezoneProvider;
 use App\Tests\Helper\UsesUtcInstants;
@@ -64,8 +64,9 @@ final class LockSlotHandlerTest extends TestCase
             ->expects($this->once())
             ->method('save');
 
+        // Caracas text for 09:00 UTC, so a parse that drops the offset fails the start check.
         $input = new LockSlotInputDTO(
-            slotStartTime: '2025-06-02T09:00:00+00:00',
+            slotStartTime: '2025-06-02T05:00:00-04:00',
             modality: 'ONLINE',
         );
 

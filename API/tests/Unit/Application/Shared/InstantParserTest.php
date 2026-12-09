@@ -4,24 +4,24 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Application\Shared;
 
-use App\Application\Shared\WireInstant;
-use App\Domain\Exception\InvalidInstantException;
+use App\Application\Shared\InstantParser;
+use App\Domain\Appointment\Exception\InvalidInstantException;
 use App\Tests\Helper\UsesUtcInstants;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-final class WireInstantTest extends TestCase
+final class InstantParserTest extends TestCase
 {
     use UsesUtcInstants;
 
     public function testReadsZuluAsUtc(): void
     {
-        self::assertInstantIs('2026-06-02T09:00:00+00:00', WireInstant::parse('2026-06-02T09:00:00Z'));
+        self::assertInstantIs('2026-06-02T09:00:00+00:00', InstantParser::fromIso8601('2026-06-02T09:00:00Z'));
     }
 
     public function testReadsANegativeOffsetAndKeepsIt(): void
     {
-        $instant = WireInstant::parse('2026-06-01T09:00:00-04:00');
+        $instant = InstantParser::fromIso8601('2026-06-01T09:00:00-04:00');
 
         self::assertInstantIs('2026-06-01T13:00:00+00:00', $instant);
         $this->assertSame('-04:00', $instant->format('P'));
@@ -29,19 +29,19 @@ final class WireInstantTest extends TestCase
 
     public function testReadsAnOffsetFarAheadOfUtcOntoTheUtcDay(): void
     {
-        self::assertInstantIs('2026-06-01T14:00:00+00:00', WireInstant::parse('2026-06-02T04:00:00+14:00'));
+        self::assertInstantIs('2026-06-01T14:00:00+00:00', InstantParser::fromIso8601('2026-06-02T04:00:00+14:00'));
     }
 
     public function testKeepsFractionalSeconds(): void
     {
-        $this->assertSame('250000', WireInstant::parse('2026-06-02T09:00:00.25Z')->format('u'));
+        $this->assertSame('250000', InstantParser::fromIso8601('2026-06-02T09:00:00.25Z')->format('u'));
     }
 
     public function testRefusesTextWithNoOffset(): void
     {
         $this->expectException(InvalidInstantException::class);
 
-        WireInstant::parse('2026-06-02T09:00:00');
+        InstantParser::fromIso8601('2026-06-02T09:00:00');
     }
 
     /**
@@ -65,13 +65,13 @@ final class WireInstantTest extends TestCase
     {
         $this->expectException(InvalidInstantException::class);
 
-        WireInstant::parse($text);
+        InstantParser::fromIso8601($text);
     }
 
     public function testRefusalNamesTheTextAndCarriesTheErrorCode(): void
     {
         try {
-            WireInstant::parse('2026-06-02T09:00:00');
+            InstantParser::fromIso8601('2026-06-02T09:00:00');
             $this->fail('No exception thrown.');
         } catch (InvalidInstantException $invalidInstantException) {
             $this->assertSame('INVALID_INSTANT', $invalidInstantException->getErrorCode());

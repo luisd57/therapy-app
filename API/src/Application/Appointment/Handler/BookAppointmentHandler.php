@@ -7,7 +7,7 @@ namespace App\Application\Appointment\Handler;
 use App\Application\Appointment\DTO\Input\BookAppointmentInputDTO;
 use App\Application\Appointment\DTO\Output\AppointmentOutputDTO;
 use App\Application\Appointment\Service\SlotGenerationRulesFactory;
-use App\Application\Shared\WireInstant;
+use App\Application\Shared\InstantParser;
 use App\Domain\Appointment\Entity\Appointment;
 use App\Domain\Appointment\Repository\AppointmentRepositoryInterface;
 use App\Domain\Appointment\Id\AppointmentId;
@@ -31,7 +31,7 @@ final readonly class BookAppointmentHandler
 
     public function __invoke(BookAppointmentInputDTO $dto): AppointmentOutputDTO
     {
-        $startTime = WireInstant::parse($dto->slotStartTime);
+        $startTime = InstantParser::fromIso8601($dto->slotStartTime);
         $timeSlot = TimeSlot::create($startTime, $this->slotGenerationRulesFactory->create()->durationMinutes);
         $modality = AppointmentModality::from($dto->modality);
         $email = Email::fromString($dto->email);
