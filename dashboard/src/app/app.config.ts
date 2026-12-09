@@ -7,10 +7,12 @@ import { Observable } from 'rxjs';
 import { routes } from './app.routes';
 import { authInterceptor } from './auth/data-access/auth.interceptor';
 import { CurrentUserService } from './shared/data-access/current-user.service';
+import { provideDashboardLocale } from './shared/utils/locale';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    provideDashboardLocale(),
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideAppInitializer((): Observable<void> => {

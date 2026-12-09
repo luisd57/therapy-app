@@ -30,7 +30,7 @@
     <ng-container matColumnDef="activated_at">
       <th mat-header-cell *matHeaderCellDef>Activated</th>
       <td mat-cell *matCellDef="let patient">
-        {{ patient.activated_at ? (patient.activated_at | date: 'mediumDate') : '—' }}
+        {{ patient.activated_at ? (patient.activated_at | appInstant: 'date') : '—' }}
       </td>
     </ng-container>
 

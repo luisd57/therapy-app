@@ -13,11 +13,12 @@ const COPIES = [
 ];
 
 // Pinned values are the practice's real rules (#154). The rest only has to agree.
+// The third entry lists source files that hardcode the key as a const.
 const KEYS = [
-  ['APPOINTMENT_DURATION_MINUTES', '90'],
-  ['SLOT_START_INCREMENT_MINUTES', '30'],
-  ['SLOT_LOCK_TTL', null],
-  ['PRACTICE_TIMEZONE', null],
+  ['APPOINTMENT_DURATION_MINUTES', '90', []],
+  ['SLOT_START_INCREMENT_MINUTES', '30', []],
+  ['SLOT_LOCK_TTL', null, []],
+  ['PRACTICE_TIMEZONE', null, ['dashboard/src/app/shared/utils/dates.ts']],
 ];
 
 // Matches KEY=value, KEY: value and the YAML list form - KEY=value.
@@ -27,8 +28,18 @@ function valuesOf(key, copy) {
   return [...text.matchAll(pattern)].map((match) => match[1]);
 }
 
-function check(key, pinned) {
-  const found = COPIES.map((copy) => [copy, valuesOf(key, copy)]);
+// Matches const KEY: string = 'value'; in TypeScript.
+function constValuesOf(key, copy) {
+  const text = readFileSync(join(REPO, copy), 'utf8');
+  const pattern = new RegExp(`^\\s*(?:export\\s+)?const\\s+${key}(?::\\s*string)?\\s*=\\s*'([^']+)';\\s*$`, 'gm');
+  return [...text.matchAll(pattern)].map((match) => match[1]);
+}
+
+function check(key, pinned, codeCopies) {
+  const found = [
+    ...COPIES.map((copy) => [copy, valuesOf(key, copy)]),
+    ...codeCopies.map((copy) => [copy, constValuesOf(key, copy)]),
+  ];
   const notOnce = found.filter(([, values]) => values.length !== 1);
   if (notOnce.length > 0) {
     return notOnce.map(([copy, values]) => `${copy} has ${values.length} copies`).join(', ');
@@ -43,8 +54,8 @@ function check(key, pinned) {
 }
 
 let bad = 0;
-for (const [key, pinned] of KEYS) {
-  const problem = check(key, pinned);
+for (const [key, pinned, codeCopies] of KEYS) {
+  const problem = check(key, pinned, codeCopies);
   if (problem) bad++;
   console.log(`${problem ? 'FAIL' : 'ok  '}  ${key}${problem ? `  -> ${problem}` : ''}`);
 }
