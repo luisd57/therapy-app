@@ -1,4 +1,4 @@
-import { DatePipe, DOCUMENT } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import {
   Component,
   computed,
@@ -21,6 +21,7 @@ import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '../../shared/ui/confirm-dialog/confirm-dialog.component';
+import { InstantPipe } from '../../shared/ui/instant.pipe';
 import { PatientsService } from '../data-access/patients.service';
 import { InvitationStatusChipComponent } from '../ui/invitation-status-chip.component';
 import { InvitationsRowActionsComponent } from '../ui/invitations-row-actions.component';
@@ -37,7 +38,7 @@ interface FilterOption {
 @Component({
   selector: 'app-invitations-list-page',
   imports: [
-    DatePipe,
+    InstantPipe,
     MatTableModule,
     MatChipsModule,
     MatButtonModule,

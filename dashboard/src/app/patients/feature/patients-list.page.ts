@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -7,6 +6,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
+import { InstantPipe } from '../../shared/ui/instant.pipe';
 import { PatientsService } from '../data-access/patients.service';
 import { Invitation } from '../utils/invitation.model';
 import { PaginationMeta, Patient, PatientsPage } from '../utils/patient.model';
@@ -17,7 +17,7 @@ const DEFAULT_LIMIT: number = 20;
 @Component({
   selector: 'app-patients-list-page',
   imports: [
-    DatePipe,
+    InstantPipe,
     MatTableModule,
     MatPaginatorModule,
     MatProgressSpinnerModule,
