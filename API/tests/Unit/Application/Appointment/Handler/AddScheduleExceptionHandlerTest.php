@@ -9,6 +9,7 @@ use App\Application\Appointment\Handler\AddScheduleExceptionHandler;
 use App\Domain\Appointment\Entity\ScheduleException;
 use App\Domain\Appointment\Repository\ScheduleExceptionRepositoryInterface;
 use App\Domain\Appointment\Service\PracticeTimezoneProviderInterface;
+use App\Domain\Exception\InvalidInstantException;
 use Symfony\Component\Clock\ClockInterface;
 use App\Domain\User\Entity\User;
 use App\Domain\User\Id\UserId;
@@ -67,9 +68,37 @@ final class AddScheduleExceptionHandlerTest extends TestCase
         $this->assertSame('Personal day off', $result->reason);
         $this->assertFalse($result->isAllDay);
         $this->assertNotEmpty($result->id);
-        $this->assertNotEmpty($result->startDateTime);
-        $this->assertNotEmpty($result->endDateTime);
+        $this->assertSame('2026-06-01T13:00:00+00:00', $result->startDateTime);
+        $this->assertSame('2026-06-01T21:00:00+00:00', $result->endDateTime);
         $this->assertNotEmpty($result->createdAt);
+    }
+
+    public function testRefusesAStartWithNoOffset(): void
+    {
+        $this->exceptionRepository->expects($this->never())->method('save');
+
+        $this->expectException(InvalidInstantException::class);
+        $this->handler->__invoke(new AddScheduleExceptionInputDTO(
+            therapistId: UserId::generate()->getValue(),
+            startDateTime: '2026-06-01T09:00:00',
+            endDateTime: '2026-06-01T17:00:00-04:00',
+            reason: 'Away',
+            isAllDay: false,
+        ));
+    }
+
+    public function testRefusesAnEndWithNoOffset(): void
+    {
+        $this->exceptionRepository->expects($this->never())->method('save');
+
+        $this->expectException(InvalidInstantException::class);
+        $this->handler->__invoke(new AddScheduleExceptionInputDTO(
+            therapistId: UserId::generate()->getValue(),
+            startDateTime: '2026-06-01T09:00:00-04:00',
+            endDateTime: '2026-06-01T17:00:00',
+            reason: 'Away',
+            isAllDay: false,
+        ));
     }
 
     public function testAllDayExceptionIsSnappedToThePracticeDayBeforeItIsSaved(): void

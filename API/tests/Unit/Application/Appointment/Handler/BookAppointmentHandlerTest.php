@@ -8,6 +8,7 @@ use App\Application\Appointment\DTO\Input\BookAppointmentInputDTO;
 use App\Application\Appointment\Handler\BookAppointmentHandler;
 use App\Application\Appointment\Service\SlotGenerationRulesFactory;
 use App\Domain\Appointment\Repository\AppointmentRepositoryInterface;
+use App\Domain\Exception\InvalidInstantException;
 use App\Domain\User\Id\UserId;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use App\Infrastructure\Config\EnvPracticeTimezoneProvider;
@@ -75,6 +76,22 @@ final class BookAppointmentHandlerTest extends TestCase
         $this->assertSame('2026-04-01T10:45:00+00:00', $result->endTime);
         $this->assertSame('2026-06-15T12:00:00+00:00', $result->createdAt);
         $this->assertSame('2026-06-15T12:00:00+00:00', $result->updatedAt);
+    }
+
+    public function testRefusesASlotStartWithNoOffset(): void
+    {
+        $this->appointmentRepository->expects($this->never())->method('save');
+
+        $this->expectException(InvalidInstantException::class);
+        $this->handler->__invoke(new BookAppointmentInputDTO(
+            slotStartTime: '2026-04-01T10:00:00',
+            modality: 'ONLINE',
+            fullName: 'John Doe',
+            phone: '+1234567890',
+            email: 'john@example.com',
+            city: 'New York',
+            country: 'USA',
+        ));
     }
 
     public function testBookWithPatientId(): void

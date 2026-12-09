@@ -13,6 +13,7 @@ use App\Domain\Appointment\Repository\SlotLockRepositoryInterface;
 use App\Domain\Appointment\Enum\AppointmentModality;
 use App\Domain\Appointment\Id\SlotLockId;
 use App\Domain\Appointment\ValueObject\TimeSlot;
+use App\Domain\Exception\InvalidInstantException;
 use App\Domain\User\Service\TokenGeneratorInterface;
 use App\Infrastructure\Config\EnvPracticeTimezoneProvider;
 use App\Tests\Helper\UsesUtcInstants;
@@ -75,6 +76,17 @@ final class LockSlotHandlerTest extends TestCase
         // 45, not the configured 50, so a handler that ignores the rules fails here.
         $this->assertSame('2025-06-02T09:45:00+00:00', $result->slotEndTime);
         $this->assertSame('2026-06-15T12:10:00+00:00', $result->expiresAt);
+    }
+
+    public function testRefusesASlotStartWithNoOffset(): void
+    {
+        $this->slotLockRepository->expects($this->never())->method('save');
+
+        $this->expectException(InvalidInstantException::class);
+        $this->handler->__invoke(new LockSlotInputDTO(
+            slotStartTime: '2025-06-02T09:00:00',
+            modality: 'ONLINE',
+        ));
     }
 
     public function testHandleAlreadyLockedThrowsSlotNotAvailableException(): void

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Http\Controller;
 
+use App\Application\Shared\WireInstant;
+use App\Domain\Exception\InvalidInstantException;
 use App\Domain\User\ValueObject\Timezone;
 
 trait ValidationHelperTrait
@@ -20,25 +22,18 @@ trait ValidationHelperTrait
     }
 
     /**
-     * An ISO-8601 instant that carries its own UTC offset, either 'Z' or ±HH:MM.
+     * Delegates to WireInstant so the handlers below refuse exactly what this refuses.
      * Offset-less input is rejected, not guessed: picking a zone silently is the bug to avoid.
      */
     protected function isValidInstant(string $instant): bool
     {
-        $pattern = '/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})(?:\.\d+)?(Z|[+-]\d{2}:\d{2})$/';
+        try {
+            WireInstant::parse($instant);
 
-        if (preg_match($pattern, $instant, $matches) !== 1) {
+            return true;
+        } catch (InvalidInstantException) {
             return false;
         }
-
-        $offset = $matches[3] === 'Z' ? '+00:00' : $matches[3];
-        $normalized = $matches[1] . 'T' . $matches[2] . $offset;
-
-        $parsed = \DateTimeImmutable::createFromFormat('Y-m-d\TH:i:sP', $normalized);
-
-        // Round-trip guard: createFromFormat rolls impossible dates forward
-        // rather than failing, so 2026-02-31 would otherwise become 2026-03-03.
-        return $parsed !== false && $parsed->format('Y-m-d\TH:i:sP') === $normalized;
     }
 
     /**

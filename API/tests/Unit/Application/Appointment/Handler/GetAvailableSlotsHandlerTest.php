@@ -12,6 +12,7 @@ use App\Domain\Appointment\Repository\AppointmentRepositoryInterface;
 use App\Domain\Appointment\Repository\ScheduleExceptionRepositoryInterface;
 use App\Domain\Appointment\Repository\TherapistScheduleRepositoryInterface;
 use App\Domain\Appointment\Service\AvailabilityComputerInterface;
+use App\Domain\Exception\InvalidInstantException;
 use App\Tests\Helper\DomainTestHelper;
 use App\Tests\Helper\UsesUtcInstants;
 use Symfony\Component\Clock\ClockInterface;
@@ -135,6 +136,30 @@ final class GetAvailableSlotsHandlerTest extends TestCase
         $this->assertSame('America/Caracas', $result->practiceTimezone);
         $this->assertCount(1, $result->slots);
         $this->assertSame('2025-06-02T13:00:00+00:00', $result->slots->get(0)?->startTime);
+    }
+
+    public function testRefusesAWindowStartWithNoOffset(): void
+    {
+        $this->userRepository->method('findSingleTherapist')->willReturn($this->createTherapist());
+        $this->availabilityComputer->expects($this->never())->method('computeAvailableSlots');
+
+        $this->expectException(InvalidInstantException::class);
+        $this->handler->__invoke(new GetAvailableSlotsInputDTO(
+            from: '2025-06-02T00:00:00',
+            to: '2025-06-03T00:00:00-04:00',
+        ));
+    }
+
+    public function testRefusesAWindowEndWithNoOffset(): void
+    {
+        $this->userRepository->method('findSingleTherapist')->willReturn($this->createTherapist());
+        $this->availabilityComputer->expects($this->never())->method('computeAvailableSlots');
+
+        $this->expectException(InvalidInstantException::class);
+        $this->handler->__invoke(new GetAvailableSlotsInputDTO(
+            from: '2025-06-02T00:00:00-04:00',
+            to: '2025-06-03T00:00:00',
+        ));
     }
 
     public function testHandleWithModalityFilter(): void
