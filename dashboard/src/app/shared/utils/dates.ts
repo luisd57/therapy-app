@@ -1,11 +1,11 @@
-// Timezone-aware date helpers, the dashboard's copy of landing/src/utils/dates.ts.
+// Timezone-aware date helpers, mirroring landing/src/utils/dates.ts.
 // Native Intl only: it knows the IANA database and daylight saving, a fixed offset does not.
 
-/** The therapist's zone, the dashboard's Viewer Zone. Mirrors the API's PRACTICE_TIMEZONE. */
-export const PRACTICE_TIMEZONE: string = 'America/Caracas';
+/** The dashboard's Viewer Zone. Kept equal to the API's PRACTICE_TIMEZONE by hand, nothing syncs them. */
+const PRACTICE_TIMEZONE: string = 'America/Caracas';
 
 /** Dates render in Spanish whatever the browser's language. */
-export const DASHBOARD_LOCALE: string = 'es-ES';
+const DASHBOARD_LOCALE: string = 'es-ES';
 
 export type InstantStyle = 'dateTime' | 'date';
 
@@ -14,9 +14,8 @@ export function formatInstant(
   instant: string,
   style: InstantStyle,
   timeZone: string = PRACTICE_TIMEZONE,
-  locale: string = DASHBOARD_LOCALE,
 ): string {
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(DASHBOARD_LOCALE, {
     timeZone,
     dateStyle: 'medium',
     timeStyle: style === 'dateTime' ? 'short' : undefined,
@@ -49,7 +48,7 @@ function zoneOffsetMinutes(timeZone: string, at: Date): number {
   ): number =>
     Number(parts.find((part: Intl.DateTimeFormatPart): boolean => part.type === type)?.value ?? '0');
 
-  const wallClockAsUtc: number = Date.UTC(
+  const asUtc: number = Date.UTC(
     lookup('year'),
     lookup('month') - 1,
     lookup('day'),
@@ -58,5 +57,5 @@ function zoneOffsetMinutes(timeZone: string, at: Date): number {
     lookup('second'),
   );
 
-  return (wallClockAsUtc - Math.floor(at.getTime() / 1000) * 1000) / 60000;
+  return (asUtc - Math.floor(at.getTime() / 1000) * 1000) / 60000;
 }
