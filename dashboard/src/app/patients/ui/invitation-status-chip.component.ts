@@ -14,13 +14,13 @@ export class InvitationStatusChipComponent {
   protected readonly label: Signal<string> = computed((): string => {
     switch (this.status()) {
       case 'pending':
-        return 'Pending';
+        return 'Pendiente';
       case 'expired':
-        return 'Expired';
+        return 'Expirada';
       case 'used':
-        return 'Used';
+        return 'Usada';
       case 'revoked':
-        return 'Revoked';
+        return 'Revocada';
     }
   });
 }

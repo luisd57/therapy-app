@@ -1,34 +1,40 @@
 <div class="login-container">
   <mat-card>
     <mat-card-header>
-      <mat-card-title>Patient Login</mat-card-title>
+      <mat-card-title>Acceso de pacientes</mat-card-title>
     </mat-card-header>
     <mat-card-content>
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
         <mat-form-field appearance="outline">
-          <mat-label>Email</mat-label>
+          <mat-label>Correo electrónico</mat-label>
           <input matInput formControlName="email" type="email" autocomplete="email" />
           @if (loginForm.controls.email.hasError('required') && loginForm.controls.email.touched) {
-            <mat-error>Email is required</mat-error>
+            <mat-error>El correo electrónico es obligatorio</mat-error>
           }
           @if (loginForm.controls.email.hasError('email') && !loginForm.controls.email.hasError('required')) {
-            <mat-error>Enter a valid email</mat-error>
+            <mat-error>Ingresa un correo electrónico válido</mat-error>
           }
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Password</mat-label>
+          <mat-label>Contraseña</mat-label>
           <input
             matInput
             formControlName="password"
             [type]="hidePassword() ? 'password' : 'text'"
             autocomplete="current-password"
           />
-          <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())">
+          <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              [attr.aria-label]="hidePassword() ? 'Mostrar contraseña' : 'Ocultar contraseña'"
+              (click)="hidePassword.set(!hidePassword())"
+            >
             <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
           @if (loginForm.controls.password.hasError('required') && loginForm.controls.password.touched) {
-            <mat-error>Password is required</mat-error>
+            <mat-error>La contraseña es obligatoria</mat-error>
           }
         </mat-form-field>
 
@@ -38,15 +44,15 @@
 
         <button mat-flat-button type="submit" [disabled]="isLoading() || loginForm.invalid">
           @if (isLoading()) {
-            Logging in...
+            Iniciando sesión...
           } @else {
-            Log In
+            Iniciar sesión
           }
         </button>
 
         <div class="links">
-          <a routerLink="/forgot-password">Forgot password?</a>
-          <a routerLink="/login">Are you the therapist? Log in here</a>
+          <a routerLink="/forgot-password">¿Olvidaste tu contraseña?</a>
+          <a routerLink="/login">¿Eres la terapeuta? Inicia sesión aquí</a>
         </div>
       </form>
     </mat-card-content>

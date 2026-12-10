@@ -6,29 +6,29 @@
   <p class="error-message">{{ errorMessage() }}</p>
 } @else if (patients().length === 0) {
   <div class="empty-state">
-    <h3>No registered patients yet</h3>
-    <p>Invite someone to get started.</p>
-    <button mat-flat-button type="button" (click)="openInviteDialog()">Invite Patient</button>
+    <h3>Aún no hay pacientes registrados</h3>
+    <p>Invita a alguien para comenzar.</p>
+    <button mat-flat-button type="button" (click)="openInviteDialog()">Invitar paciente</button>
   </div>
 } @else {
   <table mat-table [dataSource]="patients()" class="patients-table">
     <ng-container matColumnDef="full_name">
-      <th mat-header-cell *matHeaderCellDef>Full name</th>
+      <th mat-header-cell *matHeaderCellDef>Nombre completo</th>
       <td mat-cell *matCellDef="let patient">{{ patient.full_name }}</td>
     </ng-container>
 
     <ng-container matColumnDef="email">
-      <th mat-header-cell *matHeaderCellDef>Email</th>
+      <th mat-header-cell *matHeaderCellDef>Correo electrónico</th>
       <td mat-cell *matCellDef="let patient">{{ patient.email }}</td>
     </ng-container>
 
     <ng-container matColumnDef="phone">
-      <th mat-header-cell *matHeaderCellDef>Phone</th>
+      <th mat-header-cell *matHeaderCellDef>Teléfono</th>
       <td mat-cell *matCellDef="let patient">{{ patient.phone ?? '—' }}</td>
     </ng-container>
 
     <ng-container matColumnDef="activated_at">
-      <th mat-header-cell *matHeaderCellDef>Activated</th>
+      <th mat-header-cell *matHeaderCellDef>Activación</th>
       <td mat-cell *matCellDef="let patient">
         {{ patient.activated_at ? (patient.activated_at | appInstant: 'date') : '—' }}
       </td>

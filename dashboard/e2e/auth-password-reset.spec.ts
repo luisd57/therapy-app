@@ -38,17 +38,17 @@ test.describe('Auth - password reset', (): void => {
     const resetCtx: BrowserContext = await browser.newContext({ storageState: undefined });
     const resetPage: Page = await resetCtx.newPage();
     await resetPage.goto('/forgot-password');
-    await resetPage.getByRole('textbox', { name: 'Email' }).fill(patientEmail);
-    await resetPage.getByRole('button', { name: 'Send Reset Link' }).click();
-    await expect(resetPage.getByText(/If an account with that email exists/i)).toBeVisible();
+    await resetPage.getByRole('textbox', { name: 'Correo electrónico' }).fill(patientEmail);
+    await resetPage.getByRole('button', { name: 'Enviar enlace' }).click();
+    await expect(resetPage.getByText(/Si existe una cuenta con ese correo/i)).toBeVisible();
 
     // Follow the emailed reset link and set a new password.
     const resetToken: string = await fetchLatestResetTokenFor(request, patientEmail);
     await resetPage.goto(`/reset-password?token=${resetToken}`);
-    await resetPage.getByRole('textbox', { name: 'New Password' }).fill(NEW_PASSWORD);
-    await resetPage.getByRole('textbox', { name: 'Confirm Password' }).fill(NEW_PASSWORD);
-    await resetPage.getByRole('button', { name: 'Reset Password' }).click();
-    await expect(resetPage.getByText('Your password has been reset successfully.')).toBeVisible();
+    await resetPage.getByRole('textbox', { name: 'Nueva contraseña' }).fill(NEW_PASSWORD);
+    await resetPage.getByRole('textbox', { name: 'Confirmar contraseña' }).fill(NEW_PASSWORD);
+    await resetPage.getByRole('button', { name: 'Restablecer contraseña' }).click();
+    await expect(resetPage.getByText('Tu contraseña fue restablecida.')).toBeVisible();
 
     // The new password works.
     await loginAsPatient(resetPage, patientEmail, NEW_PASSWORD);
@@ -64,9 +64,9 @@ test.describe('Auth - password reset', (): void => {
     // Token is only validated server-side on submit, so a valid password is
     // required first to enable the button.
     await page.goto('/reset-password?token=garbage-token-for-e2e-12345');
-    await page.getByRole('textbox', { name: 'New Password' }).fill(NEW_PASSWORD);
-    await page.getByRole('textbox', { name: 'Confirm Password' }).fill(NEW_PASSWORD);
-    await page.getByRole('button', { name: 'Reset Password' }).click();
+    await page.getByRole('textbox', { name: 'Nueva contraseña' }).fill(NEW_PASSWORD);
+    await page.getByRole('textbox', { name: 'Confirmar contraseña' }).fill(NEW_PASSWORD);
+    await page.getByRole('button', { name: 'Restablecer contraseña' }).click();
     await expect(page.locator('.error-message')).toBeVisible();
 
     await ctx.close();

@@ -15,7 +15,7 @@ import {
   uniqueEmail,
 } from './fixtures/helpers';
 
-test('happy path: therapist invites → patient registers → row flips to Used after refresh', async ({
+test('happy path: therapist invites → patient registers → row flips to used after refresh', async ({
   page,
   browser,
   request,
@@ -27,7 +27,7 @@ test('happy path: therapist invites → patient registers → row flips to Used 
   await inviteFromDialog(page, patientEmail, patientName);
   await expect(
     page.getByRole('row').filter({ hasText: patientEmail }).first(),
-  ).toContainText('Pending');
+  ).toContainText('Pendiente');
 
   // Spanish medium date and time as the shared date utility renders it. The clock follows the browser's Spanish locale.
   await expect(
@@ -41,9 +41,9 @@ test('happy path: therapist invites → patient registers → row flips to Used 
   const patientContext: BrowserContext = await browser.newContext({ storageState: undefined });
   const patientPage: Page = await patientContext.newPage();
   await patientPage.goto(`/register?token=${token}`);
-  await expect(patientPage.getByText(`Welcome, ${patientName}!`)).toBeVisible();
+  await expect(patientPage.getByText(`Hola, ${patientName}.`)).toBeVisible();
   await registerPatient(patientPage, token, PATIENT_PASSWORD);
-  await patientPage.getByRole('link', { name: 'Go to Login' }).click();
+  await patientPage.getByRole('link', { name: 'Ir a iniciar sesión' }).click();
   await loginAsPatient(patientPage, patientEmail, PATIENT_PASSWORD);
   await patientContext.close();
 
@@ -54,5 +54,9 @@ test('happy path: therapist invites → patient registers → row flips to Used 
   });
   await expect(
     page.getByRole('row').filter({ hasText: patientEmail }).first(),
-  ).toContainText('Used');
+  ).toContainText('Usada');
+
+  // The patient now exists, so the registered list renders its paginator.
+  await page.goto('/patients');
+  await expect(page.getByText('Elementos por página:')).toBeVisible();
 });

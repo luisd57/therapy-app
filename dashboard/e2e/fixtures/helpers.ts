@@ -30,35 +30,36 @@ export function uniqueEmail(prefix: string): string {
 
 export async function loginAsTherapist(page: Page): Promise<void> {
   await page.goto('/login');
-  await page.getByRole('textbox', { name: 'Email' }).fill(THERAPIST_EMAIL);
-  await page.getByRole('textbox', { name: 'Password' }).fill(THERAPIST_PASSWORD);
-  await page.getByRole('button', { name: 'Log In' }).click();
+  await page.getByRole('textbox', { name: 'Correo electrónico' }).fill(THERAPIST_EMAIL);
+  await page.getByRole('textbox', { name: 'Contraseña' }).fill(THERAPIST_PASSWORD);
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click();
   await expect(page).toHaveURL(/\/appointments$/);
 }
 
 export async function inviteFromDialog(page: Page, email: string, name: string): Promise<void> {
   await page.goto('/patients');
-  await page.getByRole('button', { name: 'Invite Patient' }).click();
-  const dialog: Locator = page.getByRole('dialog', { name: 'Invite Patient' });
-  await dialog.getByRole('textbox', { name: 'Email' }).fill(email);
-  await dialog.getByRole('textbox', { name: 'Patient name' }).fill(name);
-  await dialog.getByRole('button', { name: 'Send invitation' }).click();
+  await page.getByRole('button', { name: 'Invitar paciente' }).click();
+  const dialog: Locator = page.getByRole('dialog', { name: 'Invitar paciente' });
+  await dialog.getByRole('textbox', { name: 'Correo electrónico' }).fill(email);
+  await dialog.getByRole('textbox', { name: 'Nombre del paciente' }).fill(name);
+  await dialog.getByRole('button', { name: 'Enviar invitación' }).click();
+  await expect(page.getByText('Invitación enviada.')).toBeVisible();
   await expect(page).toHaveURL(/\/patients\/invitations$/);
 }
 
 export async function registerPatient(page: Page, token: string, password: string): Promise<void> {
   await page.goto(`/register?token=${token}`);
-  await page.getByRole('textbox', { name: 'Password', exact: true }).fill(password);
-  await page.getByRole('textbox', { name: 'Confirm Password' }).fill(password);
-  await page.getByRole('button', { name: 'Create Account' }).click();
-  await expect(page.getByText('Registration Complete')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Contraseña', exact: true }).fill(password);
+  await page.getByRole('textbox', { name: 'Confirmar contraseña' }).fill(password);
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  await expect(page.getByText('Registro completado')).toBeVisible();
 }
 
 export async function loginAsPatient(page: Page, email: string, password: string): Promise<void> {
   await page.goto('/patient-login');
-  await page.getByRole('textbox', { name: 'Email' }).fill(email);
-  await page.getByRole('textbox', { name: 'Password' }).fill(password);
-  await page.getByRole('button', { name: 'Log In' }).click();
+  await page.getByRole('textbox', { name: 'Correo electrónico' }).fill(email);
+  await page.getByRole('textbox', { name: 'Contraseña' }).fill(password);
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click();
   await expect(page).toHaveURL(/\/appointments$/);
 }
 
@@ -74,9 +75,9 @@ export async function loginExpectingError(
   password: string,
 ): Promise<void> {
   await page.goto(route);
-  await page.getByRole('textbox', { name: 'Email' }).fill(email);
-  await page.getByRole('textbox', { name: 'Password' }).fill(password);
-  await page.getByRole('button', { name: 'Log In' }).click();
+  await page.getByRole('textbox', { name: 'Correo electrónico' }).fill(email);
+  await page.getByRole('textbox', { name: 'Contraseña' }).fill(password);
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click();
   await expect(page.locator('.error-message')).toBeVisible();
 }
 

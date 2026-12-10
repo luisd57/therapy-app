@@ -23,6 +23,7 @@ test.describe('Auth - login', (): void => {
     const page: Page = await ctx.newPage();
     await loginAsTherapist(page);
     await expect(page).toHaveURL(/\/appointments$/);
+    await expect(page.getByRole('link', { name: 'Horarios' })).toBeVisible();
     await ctx.close();
   });
 
@@ -32,6 +33,7 @@ test.describe('Auth - login', (): void => {
     const ctx: BrowserContext = await browser.newContext({ storageState: undefined });
     const page: Page = await ctx.newPage();
     await loginExpectingError(page, '/login', THERAPIST_EMAIL, 'WrongPass1!');
+    await expect(page.getByText('Correo o contraseña incorrectos.')).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
     await ctx.close();
   });
@@ -44,19 +46,19 @@ test.describe('Auth - login', (): void => {
     await page.goto('/login');
 
     // Touch then blur both fields to surface the required-field errors.
-    await page.getByRole('textbox', { name: 'Email' }).focus();
-    await page.getByRole('textbox', { name: 'Email' }).blur();
-    await page.getByRole('textbox', { name: 'Password' }).focus();
-    await page.getByRole('textbox', { name: 'Password' }).blur();
-    await expect(page.getByText('Email is required')).toBeVisible();
-    await expect(page.getByText('Password is required')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Log In' })).toBeDisabled();
+    await page.getByRole('textbox', { name: 'Correo electrónico' }).focus();
+    await page.getByRole('textbox', { name: 'Correo electrónico' }).blur();
+    await page.getByRole('textbox', { name: 'Contraseña' }).focus();
+    await page.getByRole('textbox', { name: 'Contraseña' }).blur();
+    await expect(page.getByText('El correo electrónico es obligatorio')).toBeVisible();
+    await expect(page.getByText('La contraseña es obligatoria')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Iniciar sesión' })).toBeDisabled();
 
     // Invalid email format.
-    await page.getByRole('textbox', { name: 'Email' }).fill('not-an-email');
-    await page.getByRole('textbox', { name: 'Email' }).blur();
-    await expect(page.getByText('Enter a valid email')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Log In' })).toBeDisabled();
+    await page.getByRole('textbox', { name: 'Correo electrónico' }).fill('not-an-email');
+    await page.getByRole('textbox', { name: 'Correo electrónico' }).blur();
+    await expect(page.getByText('Ingresa un correo electrónico válido')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Iniciar sesión' })).toBeDisabled();
 
     await ctx.close();
   });

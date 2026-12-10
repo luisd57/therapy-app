@@ -10,7 +10,7 @@ import {
 import { fetchLatestTokenFor, inviteFromDialog, uniqueEmail } from './fixtures/helpers';
 
 // One message covers all six rules. The UI text starts with a dashed range, so match its tail.
-const STRENGTH_MESSAGE: string = 'chars with uppercase, lowercase, number, and special character';
+const STRENGTH_MESSAGE: string = 'caracteres, con mayúscula, minúscula, número y carácter especial';
 
 const MIN_LENGTH: number = 8;
 const MAX_LENGTH: number = 72;
@@ -55,16 +55,16 @@ test.describe('Password rules - reset screen', (): void => {
 
   for (const { rule, password } of RULE_BREAKERS) {
     test(`rejects a password that breaks only the ${rule} rule`, async (): Promise<void> => {
-      await fillAndBlur(resetPage.getByRole('textbox', { name: 'New Password' }), password);
+      await fillAndBlur(resetPage.getByRole('textbox', { name: 'Nueva contraseña' }), password);
       await expect(resetPage.getByText(STRENGTH_MESSAGE)).toBeVisible();
     });
   }
 
   for (const { label, password } of VALID_PASSWORDS) {
     test(`accepts ${label}`, async (): Promise<void> => {
-      await fillAndBlur(resetPage.getByRole('textbox', { name: 'New Password' }), password);
-      await fillAndBlur(resetPage.getByRole('textbox', { name: 'Confirm Password' }), password);
-      await expect(resetPage.getByRole('button', { name: 'Reset Password' })).toBeEnabled();
+      await fillAndBlur(resetPage.getByRole('textbox', { name: 'Nueva contraseña' }), password);
+      await fillAndBlur(resetPage.getByRole('textbox', { name: 'Confirmar contraseña' }), password);
+      await expect(resetPage.getByRole('button', { name: 'Restablecer contraseña' })).toBeEnabled();
       await expect(resetPage.getByText(STRENGTH_MESSAGE)).toBeHidden();
     });
   }
@@ -83,15 +83,15 @@ test.describe('Password rules - register screen', (): void => {
     const patientCtx: BrowserContext = await browser.newContext({ storageState: undefined });
     const patientPage: Page = await patientCtx.newPage();
     await patientPage.goto(`/register?token=${token}`);
-    const passwordField: Locator = patientPage.getByRole('textbox', { name: 'Password', exact: true });
+    const passwordField: Locator = patientPage.getByRole('textbox', { name: 'Contraseña', exact: true });
 
     // One rule, not the full sweep. Enough to catch register dropping the shared validator.
     await fillAndBlur(passwordField, 'Abcdefg1');
     await expect(patientPage.getByText(STRENGTH_MESSAGE)).toBeVisible();
 
     await fillAndBlur(passwordField, 'ValidPass1!');
-    await fillAndBlur(patientPage.getByRole('textbox', { name: 'Confirm Password' }), 'ValidPass1!');
-    await expect(patientPage.getByRole('button', { name: 'Create Account' })).toBeEnabled();
+    await fillAndBlur(patientPage.getByRole('textbox', { name: 'Confirmar contraseña' }), 'ValidPass1!');
+    await expect(patientPage.getByRole('button', { name: 'Crear cuenta' })).toBeEnabled();
     await expect(patientPage.getByText(STRENGTH_MESSAGE)).toBeHidden();
 
     await patientCtx.close();
