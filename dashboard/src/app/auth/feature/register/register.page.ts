@@ -63,7 +63,7 @@ export class RegisterPage implements OnInit {
       },
       error: (err: unknown): void => {
         this.validationError.set(
-          extractErrorMessage(err, 'Invalid or expired invitation.'),
+          extractErrorMessage(err, 'La invitación no es válida o ha expirado.'),
         );
         this.validating.set(false);
       },
@@ -92,7 +92,7 @@ export class RegisterPage implements OnInit {
         error: (err: unknown): void => {
           this.isLoading.set(false);
           this.errorMessage.set(
-            extractErrorMessage(err, 'Registration failed. Please try again.'),
+            extractErrorMessage(err, 'No se pudo completar el registro. Intenta de nuevo.'),
           );
         },
       });

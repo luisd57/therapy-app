@@ -1,12 +1,13 @@
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { InstantPipe } from '../../shared/ui/instant.pipe';
+import { SpanishPaginatorIntl } from '../../shared/utils/spanish-paginator-intl';
 import { PatientsService } from '../data-access/patients.service';
 import { Invitation } from '../utils/invitation.model';
 import { PaginationMeta, Patient, PatientsPage } from '../utils/patient.model';
@@ -23,6 +24,8 @@ const DEFAULT_LIMIT: number = 20;
     MatProgressSpinnerModule,
     MatButtonModule,
   ],
+  // Provided here, not in app.config.ts, so the paginator stays out of the initial bundle.
+  providers: [{ provide: MatPaginatorIntl, useClass: SpanishPaginatorIntl }],
   templateUrl: './patients-list.page.html',
   styleUrl: './patients-list.page.scss',
 })
@@ -62,7 +65,7 @@ export class PatientsListPage implements OnInit {
       this.dialog.open(InvitePatientDialogComponent, { autoFocus: 'first-tabbable' });
     ref.afterClosed().subscribe((result: Invitation | undefined): void => {
       if (result) {
-        this.snackBar.open('Invitation sent.', 'Close', { duration: 4000 });
+        this.snackBar.open('Invitación enviada.', 'Cerrar', { duration: 4000 });
         void this.router.navigate(['/patients/invitations']);
       }
     });
@@ -79,7 +82,7 @@ export class PatientsListPage implements OnInit {
         this.isLoading.set(false);
       },
       error: (): void => {
-        this.errorMessage.set('Could not load patients.');
+        this.errorMessage.set('No se pudieron cargar los pacientes.');
         this.isLoading.set(false);
       },
     });

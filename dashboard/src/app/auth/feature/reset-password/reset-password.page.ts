@@ -74,7 +74,7 @@ export class ResetPasswordPage implements OnInit {
         error: (err: unknown): void => {
           this.isLoading.set(false);
           this.errorMessage.set(
-            extractErrorMessage(err, 'Password reset failed. Please try again.'),
+            extractErrorMessage(err, 'No se pudo restablecer la contraseña. Intenta de nuevo.'),
           );
         },
       });

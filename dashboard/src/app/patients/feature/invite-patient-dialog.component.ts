@@ -64,7 +64,7 @@ export class InvitePatientDialogComponent {
       error: (err: unknown): void => {
         this.isLoading.set(false);
         this.errorMessage.set(
-          extractErrorMessage(err, 'Could not send invitation. Please try again.'),
+          extractErrorMessage(err, 'No se pudo enviar la invitación. Intenta de nuevo.'),
         );
       },
     });

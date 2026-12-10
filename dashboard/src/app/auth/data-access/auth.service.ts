@@ -30,7 +30,7 @@ export class AuthService {
       .pipe(
         map((response: ApiResponse<LoginData>): LoginData => {
           if (!response.success || !response.data) {
-            throw new Error(response.error?.message ?? 'Login failed');
+            throw new Error(response.error?.message ?? 'No se pudo iniciar sesión.');
           }
           return response.data;
         }),
@@ -51,7 +51,7 @@ export class AuthService {
       .pipe(
         map((response: ApiResponse<LoginData>): LoginData => {
           if (!response.success || !response.data) {
-            throw new Error(response.error?.message ?? 'Login failed');
+            throw new Error(response.error?.message ?? 'No se pudo iniciar sesión.');
           }
           return response.data;
         }),
@@ -71,7 +71,7 @@ export class AuthService {
       .pipe(
         map((response: ApiResponse<InvitationData>): InvitationData => {
           if (!response.success || !response.data) {
-            throw new Error(response.error?.message ?? 'Invalid invitation');
+            throw new Error(response.error?.message ?? 'Invitación no válida.');
           }
           return response.data;
         }),
@@ -84,7 +84,7 @@ export class AuthService {
       .pipe(
         map((response: ApiResponse<void>): void => {
           if (!response.success) {
-            throw new Error(response.error?.message ?? 'Registration failed');
+            throw new Error(response.error?.message ?? 'No se pudo completar el registro.');
           }
         }),
       );
@@ -108,7 +108,7 @@ export class AuthService {
       .pipe(
         map((response: ApiResponse<void>): void => {
           if (!response.success) {
-            throw new Error(response.error?.message ?? 'Password reset failed');
+            throw new Error(response.error?.message ?? 'No se pudo restablecer la contraseña.');
           }
         }),
       );

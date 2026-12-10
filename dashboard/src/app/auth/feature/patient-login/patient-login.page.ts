@@ -46,7 +46,7 @@ export class PatientLoginPage {
     this.authService.patientLogin(this.loginForm.getRawValue()).subscribe({
       error: (err: unknown): void => {
         this.isLoading.set(false);
-        this.errorMessage.set(extractErrorMessage(err, 'Login failed. Please try again.'));
+        this.errorMessage.set(extractErrorMessage(err, 'No se pudo iniciar sesión. Intenta de nuevo.'));
       },
     });
   }

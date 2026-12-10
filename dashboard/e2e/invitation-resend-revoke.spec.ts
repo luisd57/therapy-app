@@ -18,12 +18,12 @@ test('resend + revoke transitions the invitation row through expected states', a
   const allRowsForEmail: Locator = page.getByRole('row').filter({ hasText: patientEmail });
 
   // Resend: original row → Revoked, a fresh Pending row appears for the same email.
-  await allRowsForEmail.first().getByLabel('Row actions').click();
-  await page.getByRole('menuitem', { name: 'Resend' }).click();
-  await page.getByRole('button', { name: 'Resend' }).click();
+  await allRowsForEmail.first().getByLabel('Acciones').click();
+  await page.getByRole('menuitem', { name: 'Reenviar' }).click();
+  await page.getByRole('button', { name: 'Reenviar' }).click();
 
   await expect(allRowsForEmail).toHaveCount(2);
-  await expect(allRowsForEmail.filter({ hasText: 'Revoked' })).toHaveCount(1);
+  await expect(allRowsForEmail.filter({ hasText: 'Revocada' })).toHaveCount(1);
 
   // MailHog should hold both invitation emails (initial + resend).
   const matchingEmails: MailhogMessage[] = await fetchAllMessagesFor(request, patientEmail);
@@ -31,13 +31,13 @@ test('resend + revoke transitions the invitation row through expected states', a
 
   // Revoke the still-Pending row.
   await allRowsForEmail
-    .filter({ hasText: 'Pending' })
-    .getByLabel('Row actions')
+    .filter({ hasText: 'Pendiente' })
+    .getByLabel('Acciones')
     .click();
-  await page.getByRole('menuitem', { name: 'Revoke' }).click();
-  await page.getByRole('button', { name: 'Revoke' }).click();
+  await page.getByRole('menuitem', { name: 'Revocar' }).click();
+  await page.getByRole('button', { name: 'Revocar' }).click();
 
   // Filter chip → Revoked: both rows visible.
-  await page.getByRole('option', { name: 'Revoked' }).click();
+  await page.getByRole('option', { name: 'Revocadas' }).click();
   await expect(allRowsForEmail).toHaveCount(2);
 });

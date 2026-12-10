@@ -16,7 +16,7 @@ import {
 } from './fixtures/helpers';
 
 test.describe('Patient invitation - error paths', (): void => {
-  test('used token shows "already used"', async ({
+  test('used token shows the already-used message', async ({
     page,
     browser,
     request,
@@ -37,38 +37,38 @@ test.describe('Patient invitation - error paths', (): void => {
     const reuseCtx: BrowserContext = await browser.newContext({ storageState: undefined });
     const reusePage: Page = await reuseCtx.newPage();
     await reusePage.goto(`/register?token=${token}`);
-    await expect(reusePage.getByText('Invalid Invitation')).toBeVisible();
-    await expect(reusePage.getByText(/already been used/i)).toBeVisible();
+    await expect(reusePage.getByText('Invitación no válida')).toBeVisible();
+    await expect(reusePage.getByText('El enlace ya fue utilizado.')).toBeVisible();
     await reuseCtx.close();
   });
 
-  test('garbage token shows "Invalid token."', async ({
+  test('garbage token shows the invalid-link message', async ({
     browser,
   }: PlaywrightWorkerArgs): Promise<void> => {
     // No therapist needed - public route.
     const ctx: BrowserContext = await browser.newContext({ storageState: undefined });
     const anonPage: Page = await ctx.newPage();
     await anonPage.goto('/register?token=garbage-token-for-e2e-12345');
-    await expect(anonPage.getByText('Invalid Invitation')).toBeVisible();
-    await expect(anonPage.getByText('Invalid token.')).toBeVisible();
+    await expect(anonPage.getByText('Invitación no válida')).toBeVisible();
+    await expect(anonPage.getByText('Enlace no válido.')).toBeVisible();
     await ctx.close();
   });
 
-  test('invalid email keeps Send invitation disabled', async ({
+  test('invalid email keeps the send button disabled', async ({
     page,
   }: PlaywrightTestArgs): Promise<void> => {
     // `page` is therapist-authenticated already.
     await page.goto('/patients');
-    await page.getByRole('button', { name: 'Invite Patient' }).click();
-    const dialog: Locator = page.getByRole('dialog', { name: 'Invite Patient' });
-    await dialog.getByRole('textbox', { name: 'Email' }).fill('not-an-email');
-    await dialog.getByRole('textbox', { name: 'Patient name' }).fill('Bad Email');
+    await page.getByRole('button', { name: 'Invitar paciente' }).click();
+    const dialog: Locator = page.getByRole('dialog', { name: 'Invitar paciente' });
+    await dialog.getByRole('textbox', { name: 'Correo electrónico' }).fill('not-an-email');
+    await dialog.getByRole('textbox', { name: 'Nombre del paciente' }).fill('Bad Email');
     await page.keyboard.press('Tab');
-    await expect(dialog.getByText('Enter a valid email')).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Send invitation' })).toBeDisabled();
+    await expect(dialog.getByText('Ingresa un correo electrónico válido')).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Enviar invitación' })).toBeDisabled();
   });
 
-  test('password mismatch keeps Create Account disabled', async ({
+  test('password mismatch keeps the create button disabled', async ({
     page,
     browser,
     request,
@@ -81,11 +81,11 @@ test.describe('Patient invitation - error paths', (): void => {
     const patientCtx: BrowserContext = await browser.newContext({ storageState: undefined });
     const patientPage: Page = await patientCtx.newPage();
     await patientPage.goto(`/register?token=${token}`);
-    await patientPage.getByRole('textbox', { name: 'Password', exact: true }).fill('Mismatch1!');
-    await patientPage.getByRole('textbox', { name: 'Confirm Password' }).fill('Different1!');
+    await patientPage.getByRole('textbox', { name: 'Contraseña', exact: true }).fill('Mismatch1!');
+    await patientPage.getByRole('textbox', { name: 'Confirmar contraseña' }).fill('Different1!');
     await patientPage.keyboard.press('Tab');
-    await expect(patientPage.getByText('Passwords do not match')).toBeVisible();
-    await expect(patientPage.getByRole('button', { name: 'Create Account' })).toBeDisabled();
+    await expect(patientPage.getByText('Las contraseñas no coinciden')).toBeVisible();
+    await expect(patientPage.getByRole('button', { name: 'Crear cuenta' })).toBeDisabled();
     await patientCtx.close();
   });
 });

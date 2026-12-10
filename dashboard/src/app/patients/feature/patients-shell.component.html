@@ -1,9 +1,9 @@
 <div class="patients-shell">
   <header class="patients-header">
-    <h1>Patients</h1>
+    <h1>Pacientes</h1>
     <button mat-flat-button type="button" (click)="openInviteDialog()">
       <mat-icon>person_add</mat-icon>
-      Invite Patient
+      Invitar paciente
     </button>
   </header>
 
@@ -16,7 +16,7 @@
       [routerLinkActiveOptions]="{ exact: true }"
       [active]="patientsLink.isActive"
     >
-      Registered
+      Registrados
     </a>
     <a
       mat-tab-link
@@ -25,7 +25,7 @@
       #invitationsLink="routerLinkActive"
       [active]="invitationsLink.isActive"
     >
-      Invitations
+      Invitaciones
     </a>
   </nav>
 

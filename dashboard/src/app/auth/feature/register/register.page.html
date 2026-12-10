@@ -4,34 +4,34 @@
   } @else if (validationError()) {
     <mat-card>
       <mat-card-header>
-        <mat-card-title>Invalid Invitation</mat-card-title>
+        <mat-card-title>Invitación no válida</mat-card-title>
       </mat-card-header>
       <mat-card-content>
         <p class="error-message">{{ validationError() }}</p>
-        <a mat-flat-button routerLink="/patient-login">Go to Login</a>
+        <a mat-flat-button routerLink="/patient-login">Ir a iniciar sesión</a>
       </mat-card-content>
     </mat-card>
   } @else if (registered()) {
     <mat-card>
       <mat-card-header>
-        <mat-card-title>Registration Complete</mat-card-title>
+        <mat-card-title>Registro completado</mat-card-title>
       </mat-card-header>
       <mat-card-content>
-        <p class="success-message">Your account has been created successfully. You can now log in.</p>
-        <a mat-flat-button routerLink="/patient-login">Go to Login</a>
+        <p class="success-message">Tu cuenta fue creada. Ya puedes iniciar sesión.</p>
+        <a mat-flat-button routerLink="/patient-login">Ir a iniciar sesión</a>
       </mat-card-content>
     </mat-card>
   } @else {
     <mat-card>
       <mat-card-header>
-        <mat-card-title>Create Your Account</mat-card-title>
+        <mat-card-title>Crea tu cuenta</mat-card-title>
       </mat-card-header>
       <mat-card-content>
-        <p class="welcome-text">Welcome, {{ patientName() }}! Set your password to complete registration.</p>
+        <p class="welcome-text">Hola, {{ patientName() }}. Crea tu contraseña para completar tu registro.</p>
 
         <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
           <mat-form-field appearance="outline">
-            <mat-label>Password</mat-label>
+            <mat-label>Contraseña</mat-label>
             <input
               matInput
               formControlName="password"
@@ -42,14 +42,14 @@
               <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
             @if (registerForm.controls.password.hasError('required') && registerForm.controls.password.touched) {
-              <mat-error>Password is required</mat-error>
+              <mat-error>La contraseña es obligatoria</mat-error>
             } @else if (registerForm.controls.password.hasError('passwordStrength') && registerForm.controls.password.touched) {
-              <mat-error>Must be 8–72 chars with uppercase, lowercase, number, and special character</mat-error>
+              <mat-error>Debe tener entre 8 y 72 caracteres, con mayúscula, minúscula, número y carácter especial</mat-error>
             }
           </mat-form-field>
 
           <mat-form-field appearance="outline">
-            <mat-label>Confirm Password</mat-label>
+            <mat-label>Confirmar contraseña</mat-label>
             <input
               matInput
               formControlName="password_confirmation"
@@ -60,12 +60,12 @@
               <mat-icon>{{ hideConfirm() ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
             @if (registerForm.controls.password_confirmation.hasError('required') && registerForm.controls.password_confirmation.touched) {
-              <mat-error>Please confirm your password</mat-error>
+              <mat-error>Confirma tu contraseña</mat-error>
             }
           </mat-form-field>
 
           @if (registerForm.hasError('passwordMatch') && registerForm.controls.password_confirmation.touched) {
-            <div class="error-message">Passwords do not match</div>
+            <div class="error-message">Las contraseñas no coinciden</div>
           }
 
           @if (errorMessage()) {
@@ -74,9 +74,9 @@
 
           <button mat-flat-button type="submit" [disabled]="isLoading() || registerForm.invalid">
             @if (isLoading()) {
-              Creating account...
+              Creando cuenta...
             } @else {
-              Create Account
+              Crear cuenta
             }
           </button>
         </form>

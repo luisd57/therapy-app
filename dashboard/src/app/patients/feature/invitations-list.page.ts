@@ -62,11 +62,11 @@ export class InvitationsListPage implements OnInit {
   readonly selectedFilter: WritableSignal<FilterValue> = signal('all');
 
   protected readonly filterOptions: readonly FilterOption[] = [
-    { value: 'all', label: 'All' },
-    { value: 'pending', label: 'Pending' },
-    { value: 'expired', label: 'Expired' },
-    { value: 'used', label: 'Used' },
-    { value: 'revoked', label: 'Revoked' },
+    { value: 'all', label: 'Todas' },
+    { value: 'pending', label: 'Pendientes' },
+    { value: 'expired', label: 'Expiradas' },
+    { value: 'used', label: 'Usadas' },
+    { value: 'revoked', label: 'Revocadas' },
   ];
 
   protected readonly displayedColumns: readonly string[] = [
@@ -107,7 +107,7 @@ export class InvitationsListPage implements OnInit {
       this.dialog.open(InvitePatientDialogComponent, { autoFocus: 'first-tabbable' });
     ref.afterClosed().subscribe((result: Invitation | undefined): void => {
       if (result) {
-        this.snackBar.open('Invitation sent.', 'Close', { duration: 4000 });
+        this.snackBar.open('Invitación enviada.', 'Cerrar', { duration: 4000 });
         this.fetch();
       }
     });
@@ -115,10 +115,10 @@ export class InvitationsListPage implements OnInit {
 
   protected onResend(invitation: Invitation): void {
     const data: ConfirmDialogData = {
-      title: 'Resend invitation?',
+      title: '¿Reenviar la invitación?',
       message:
-        'A new link will be sent and the previous link will be invalidated. The patient will receive a fresh email.',
-      confirmLabel: 'Resend',
+        'Se enviará un enlace nuevo y el anterior dejará de funcionar. El paciente recibirá un correo nuevo.',
+      confirmLabel: 'Reenviar',
     };
     const ref: MatDialogRef<ConfirmDialogComponent, boolean> =
       this.dialog.open(ConfirmDialogComponent, { data });
@@ -126,11 +126,11 @@ export class InvitationsListPage implements OnInit {
       if (!confirmed) return;
       this.patientsService.resend(invitation.id).subscribe({
         next: (): void => {
-          this.snackBar.open('Invitation resent.', 'Close', { duration: 4000 });
+          this.snackBar.open('Invitación reenviada.', 'Cerrar', { duration: 4000 });
           this.fetch();
         },
         error: (): void => {
-          this.snackBar.open('Could not resend invitation.', 'Close', { duration: 4000 });
+          this.snackBar.open('No se pudo reenviar la invitación.', 'Cerrar', { duration: 4000 });
         },
       });
     });
@@ -138,10 +138,10 @@ export class InvitationsListPage implements OnInit {
 
   protected onRevoke(invitation: Invitation): void {
     const data: ConfirmDialogData = {
-      title: 'Revoke invitation?',
+      title: '¿Revocar la invitación?',
       message:
-        'The patient will not be able to use the registration link. This action cannot be undone.',
-      confirmLabel: 'Revoke',
+        'El paciente no podrá usar el enlace de registro. Esta acción no se puede deshacer.',
+      confirmLabel: 'Revocar',
       confirmColor: 'warn',
     };
     const ref: MatDialogRef<ConfirmDialogComponent, boolean> =
@@ -150,11 +150,11 @@ export class InvitationsListPage implements OnInit {
       if (!confirmed) return;
       this.patientsService.revoke(invitation.id).subscribe({
         next: (): void => {
-          this.snackBar.open('Invitation revoked.', 'Close', { duration: 4000 });
+          this.snackBar.open('Invitación revocada.', 'Cerrar', { duration: 4000 });
           this.fetch();
         },
         error: (): void => {
-          this.snackBar.open('Could not revoke invitation.', 'Close', { duration: 4000 });
+          this.snackBar.open('No se pudo revocar la invitación.', 'Cerrar', { duration: 4000 });
         },
       });
     });
@@ -170,7 +170,7 @@ export class InvitationsListPage implements OnInit {
         this.isLoading.set(false);
       },
       error: (): void => {
-        this.errorMessage.set('Could not load invitations.');
+        this.errorMessage.set('No se pudieron cargar las invitaciones.');
         this.isLoading.set(false);
       },
     });

@@ -53,9 +53,9 @@ export default async function globalSetup(): Promise<void> {
   const page: Page = await ctx.newPage();
   try {
     await page.goto('/login');
-    await page.getByRole('textbox', { name: 'Email' }).fill(THERAPIST_EMAIL);
-    await page.getByRole('textbox', { name: 'Password' }).fill(THERAPIST_PASSWORD);
-    await page.getByRole('button', { name: 'Log In' }).click();
+    await page.getByRole('textbox', { name: 'Correo electrónico' }).fill(THERAPIST_EMAIL);
+    await page.getByRole('textbox', { name: 'Contraseña' }).fill(THERAPIST_PASSWORD);
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     try {
       await page.waitForURL(/\/appointments$/, { timeout: 15_000 });
     } catch (error: unknown) {

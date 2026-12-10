@@ -5,11 +5,11 @@ export interface NavItem {
 }
 
 export const THERAPIST_NAV_ITEMS: NavItem[] = [
-  { label: 'Appointments', route: '/appointments', icon: 'calendar_today' },
-  { label: 'Schedule', route: '/schedule', icon: 'schedule' },
-  { label: 'Patients', route: '/patients', icon: 'people' },
+  { label: 'Citas', route: '/appointments', icon: 'calendar_today' },
+  { label: 'Horario', route: '/schedule', icon: 'schedule' },
+  { label: 'Pacientes', route: '/patients', icon: 'people' },
 ];
 
 export const PATIENT_NAV_ITEMS: NavItem[] = [
-  { label: 'My Appointments', route: '/appointments', icon: 'calendar_today' },
+  { label: 'Mis citas', route: '/appointments', icon: 'calendar_today' },
 ];

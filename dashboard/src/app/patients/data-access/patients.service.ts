@@ -85,7 +85,7 @@ export class PatientsService {
 
   private unwrap<T>(response: ApiResponse<T>): T {
     if (!response.success || !response.data) {
-      throw new Error(response.error?.message ?? 'Request failed');
+      throw new Error(response.error?.message ?? 'La solicitud falló.');
     }
     return response.data;
   }
