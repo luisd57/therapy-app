@@ -6,7 +6,7 @@ export interface NavItem {
 
 export const THERAPIST_NAV_ITEMS: NavItem[] = [
   { label: 'Citas', route: '/appointments', icon: 'calendar_today' },
-  { label: 'Horario', route: '/schedule', icon: 'schedule' },
+  { label: 'Horarios', route: '/schedule', icon: 'schedule' },
   { label: 'Pacientes', route: '/patients', icon: 'people' },
 ];
 

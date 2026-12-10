@@ -1,17 +1,15 @@
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { InstantPipe } from '../../shared/ui/instant.pipe';
 import { provideSpanishPaginatorIntl } from '../../shared/utils/spanish-paginator-intl';
 import { PatientsService } from '../data-access/patients.service';
-import { Invitation } from '../utils/invitation.model';
 import { PaginationMeta, Patient, PatientsPage } from '../utils/patient.model';
-import { InvitePatientDialogComponent } from './invite-patient-dialog.component';
+import { openInviteDialog } from './invite-patient-dialog.component';
 
 const DEFAULT_LIMIT: number = 20;
 
@@ -32,7 +30,6 @@ export class PatientsListPage implements OnInit {
   private readonly patientsService: PatientsService = inject(PatientsService);
   private readonly dialog: MatDialog = inject(MatDialog);
   private readonly router: Router = inject(Router);
-  private readonly snackBar: MatSnackBar = inject(MatSnackBar);
 
   readonly isLoading: WritableSignal<boolean> = signal(false);
   readonly errorMessage: WritableSignal<string> = signal('');
@@ -60,13 +57,8 @@ export class PatientsListPage implements OnInit {
   }
 
   protected openInviteDialog(): void {
-    const ref: MatDialogRef<InvitePatientDialogComponent, Invitation | undefined> =
-      this.dialog.open(InvitePatientDialogComponent, { autoFocus: 'first-tabbable' });
-    ref.afterClosed().subscribe((result: Invitation | undefined): void => {
-      if (result) {
-        this.snackBar.open('Invitación enviada.', 'Cerrar', { duration: 4000 });
-        void this.router.navigate(['/patients/invitations']);
-      }
+    openInviteDialog(this.dialog).subscribe((): void => {
+      void this.router.navigate(['/patients/invitations']);
     });
   }
 

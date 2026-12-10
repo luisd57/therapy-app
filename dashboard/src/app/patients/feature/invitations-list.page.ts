@@ -26,7 +26,7 @@ import { PatientsService } from '../data-access/patients.service';
 import { InvitationStatusChipComponent } from '../ui/invitation-status-chip.component';
 import { InvitationsRowActionsComponent } from '../ui/invitations-row-actions.component';
 import { Invitation, InvitationStatus } from '../utils/invitation.model';
-import { InvitePatientDialogComponent } from './invite-patient-dialog.component';
+import { openInviteDialog } from './invite-patient-dialog.component';
 
 type FilterValue = InvitationStatus | 'all';
 
@@ -103,13 +103,8 @@ export class InvitationsListPage implements OnInit {
   }
 
   protected openInviteDialog(): void {
-    const ref: MatDialogRef<InvitePatientDialogComponent, Invitation | undefined> =
-      this.dialog.open(InvitePatientDialogComponent, { autoFocus: 'first-tabbable' });
-    ref.afterClosed().subscribe((result: Invitation | undefined): void => {
-      if (result) {
-        this.snackBar.open('Invitación enviada.', 'Cerrar', { duration: 4000 });
-        this.fetch();
-      }
+    openInviteDialog(this.dialog).subscribe((): void => {
+      this.fetch();
     });
   }
 
