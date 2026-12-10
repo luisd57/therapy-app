@@ -23,6 +23,7 @@ test.describe('Auth - login', (): void => {
     const page: Page = await ctx.newPage();
     await loginAsTherapist(page);
     await expect(page).toHaveURL(/\/appointments$/);
+    await expect(page.getByRole('link', { name: 'Horarios' })).toBeVisible();
     await ctx.close();
   });
 

@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
+import { Observable } from 'rxjs';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
@@ -9,7 +9,8 @@ import { InstantPipe } from '../../shared/ui/instant.pipe';
 import { provideSpanishPaginatorIntl } from '../../shared/utils/spanish-paginator-intl';
 import { PatientsService } from '../data-access/patients.service';
 import { PaginationMeta, Patient, PatientsPage } from '../utils/patient.model';
-import { openInviteDialog } from './invite-patient-dialog.component';
+import { Invitation } from '../utils/invitation.model';
+import { injectInvitePatient } from './inject-invite-patient';
 
 const DEFAULT_LIMIT: number = 20;
 
@@ -28,7 +29,7 @@ const DEFAULT_LIMIT: number = 20;
 })
 export class PatientsListPage implements OnInit {
   private readonly patientsService: PatientsService = inject(PatientsService);
-  private readonly dialog: MatDialog = inject(MatDialog);
+  private readonly invitePatient: () => Observable<Invitation> = injectInvitePatient();
   private readonly router: Router = inject(Router);
 
   readonly isLoading: WritableSignal<boolean> = signal(false);
@@ -57,7 +58,7 @@ export class PatientsListPage implements OnInit {
   }
 
   protected openInviteDialog(): void {
-    openInviteDialog(this.dialog).subscribe((): void => {
+    this.invitePatient().subscribe((): void => {
       void this.router.navigate(['/patients/invitations']);
     });
   }

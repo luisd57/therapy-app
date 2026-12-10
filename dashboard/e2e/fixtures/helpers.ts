@@ -43,6 +43,7 @@ export async function inviteFromDialog(page: Page, email: string, name: string):
   await dialog.getByRole('textbox', { name: 'Correo electrónico' }).fill(email);
   await dialog.getByRole('textbox', { name: 'Nombre del paciente' }).fill(name);
   await dialog.getByRole('button', { name: 'Enviar invitación' }).click();
+  await expect(page.getByText('Invitación enviada.')).toBeVisible();
   await expect(page).toHaveURL(/\/patients\/invitations$/);
 }
 

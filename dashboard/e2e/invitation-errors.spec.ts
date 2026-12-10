@@ -68,6 +68,18 @@ test.describe('Patient invitation - error paths', (): void => {
     await expect(dialog.getByRole('button', { name: 'Enviar invitación' })).toBeDisabled();
   });
 
+  test('cancelling the invite dialog sends nothing and stays on the page', async ({
+    page,
+  }: PlaywrightTestArgs): Promise<void> => {
+    await page.goto('/patients');
+    await page.getByRole('button', { name: 'Invitar paciente' }).click();
+    const dialog: Locator = page.getByRole('dialog', { name: 'Invitar paciente' });
+    await dialog.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText('Invitación enviada.')).toBeHidden();
+    await expect(page).toHaveURL(/\/patients$/);
+  });
+
   test('password mismatch keeps the create button disabled', async ({
     page,
     browser,

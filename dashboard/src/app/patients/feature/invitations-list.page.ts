@@ -10,7 +10,7 @@ import {
   WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { fromEvent } from 'rxjs';
+import { fromEvent, Observable } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -26,7 +26,7 @@ import { PatientsService } from '../data-access/patients.service';
 import { InvitationStatusChipComponent } from '../ui/invitation-status-chip.component';
 import { InvitationsRowActionsComponent } from '../ui/invitations-row-actions.component';
 import { Invitation, InvitationStatus } from '../utils/invitation.model';
-import { openInviteDialog } from './invite-patient-dialog.component';
+import { injectInvitePatient } from './inject-invite-patient';
 
 type FilterValue = InvitationStatus | 'all';
 
@@ -52,6 +52,7 @@ interface FilterOption {
 export class InvitationsListPage implements OnInit {
   private readonly patientsService: PatientsService = inject(PatientsService);
   private readonly dialog: MatDialog = inject(MatDialog);
+  private readonly invitePatient: () => Observable<Invitation> = injectInvitePatient();
   private readonly snackBar: MatSnackBar = inject(MatSnackBar);
   private readonly document: Document = inject(DOCUMENT);
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
@@ -103,7 +104,7 @@ export class InvitationsListPage implements OnInit {
   }
 
   protected openInviteDialog(): void {
-    openInviteDialog(this.dialog).subscribe((): void => {
+    this.invitePatient().subscribe((): void => {
       this.fetch();
     });
   }
