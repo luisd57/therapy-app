@@ -24,7 +24,13 @@
             [type]="hidePassword() ? 'password' : 'text'"
             autocomplete="current-password"
           />
-          <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())">
+          <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              [attr.aria-label]="hidePassword() ? 'Mostrar contraseña' : 'Ocultar contraseña'"
+              (click)="hidePassword.set(!hidePassword())"
+            >
             <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
           @if (loginForm.controls.password.hasError('required') && loginForm.controls.password.touched) {

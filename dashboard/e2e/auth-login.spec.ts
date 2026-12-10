@@ -32,6 +32,7 @@ test.describe('Auth - login', (): void => {
     const ctx: BrowserContext = await browser.newContext({ storageState: undefined });
     const page: Page = await ctx.newPage();
     await loginExpectingError(page, '/login', THERAPIST_EMAIL, 'WrongPass1!');
+    await expect(page.getByText('Correo o contraseña incorrectos.')).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
     await ctx.close();
   });

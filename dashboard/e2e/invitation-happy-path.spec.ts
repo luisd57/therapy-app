@@ -55,4 +55,8 @@ test('happy path: therapist invites → patient registers → row flips to used 
   await expect(
     page.getByRole('row').filter({ hasText: patientEmail }).first(),
   ).toContainText('Usada');
+
+  // The patient now exists, so the registered list renders its paginator.
+  await page.goto('/patients');
+  await expect(page.getByText('Elementos por página:')).toBeVisible();
 });

@@ -38,7 +38,13 @@
               [type]="hidePassword() ? 'password' : 'text'"
               autocomplete="new-password"
             />
-            <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())">
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              [attr.aria-label]="hidePassword() ? 'Mostrar contraseña' : 'Ocultar contraseña'"
+              (click)="hidePassword.set(!hidePassword())"
+            >
               <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
             @if (registerForm.controls.password.hasError('required') && registerForm.controls.password.touched) {
@@ -56,7 +62,13 @@
               [type]="hideConfirm() ? 'password' : 'text'"
               autocomplete="new-password"
             />
-            <button mat-icon-button matSuffix type="button" (click)="hideConfirm.set(!hideConfirm())">
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              [attr.aria-label]="hideConfirm() ? 'Mostrar contraseña' : 'Ocultar contraseña'"
+              (click)="hideConfirm.set(!hideConfirm())"
+            >
               <mat-icon>{{ hideConfirm() ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
             @if (registerForm.controls.password_confirmation.hasError('required') && registerForm.controls.password_confirmation.touched) {

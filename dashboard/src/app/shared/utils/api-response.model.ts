@@ -23,8 +23,6 @@ const ERROR_MESSAGES: Record<string, string> = {
   TOKEN_REVOKED: 'El enlace fue revocado.',
   TOKEN_NOT_FOUND: 'Enlace no válido.',
   USER_ALREADY_EXISTS: 'Ya existe una cuenta con ese correo.',
-  INVITATION_NOT_FOUND: 'No se encontró la invitación.',
-  INVALID_INVITATION_STATE: 'La invitación ya no se puede modificar.',
   RATE_LIMIT_EXCEEDED: 'Demasiados intentos. Espera un momento e intenta de nuevo.',
 };
 
