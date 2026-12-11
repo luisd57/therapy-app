@@ -129,6 +129,12 @@
           },
           {
             "type": "command",
+            "command": "node ${CLAUDE_PROJECT_DIR}/.claude/hooks/backslash-guard.mjs",
+            "timeout": 10,
+            "statusMessage": "Checking inline code for doubled backslashes"
+          },
+          {
+            "type": "command",
             "command": "node ${CLAUDE_PROJECT_DIR}/.claude/hooks/cloud-user-hook.mjs authorship-trailer.mjs",
             "timeout": 10,
             "statusMessage": "Checking authorship on commits and PRs (cloud)"

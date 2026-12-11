@@ -15,9 +15,10 @@ add tickets there.
 - `**Blocked by:**` near the top of the body holds `None - can start immediately.` or issue
   references only (`#160, #162`). Soft ordering and "not blocked by" notes go in the body, where a
   frontier scan cannot mistake a number in them for a blocker
-- A finished ticket is closed with a comment `Resolved by #NN` naming the PR, its verified
-  acceptance criteria ticked in the body first. The `/done` skill does this alongside the
-  `docs/STATUS.md` update
+- A finished ticket closes when its PR merges, through `Closes #<n>` in the PR body. Tick its
+  verified acceptance criteria in the body before the merge (the `/done` skill does this). Never
+  close it by hand while the PR is open: an unmerged PR would leave a closed ticket with nothing
+  on main
 - A closed ticket is a frozen record. When a later change makes a fact in it false, add a comment
   starting `Superseded since:` rather than editing the body. A fact that was wrong when written is
   corrected in place
