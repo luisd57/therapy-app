@@ -92,10 +92,7 @@ export async function deleteBlocks(
   }
 }
 
-export async function createBlock(
-  context: APIRequestContext,
-  block: ScheduleBlock,
-): Promise<void> {
+export async function createBlock(context: APIRequestContext, block: ScheduleBlock): Promise<void> {
   const response: APIResponse = await context.post(`${API_BASE_URL}/therapist/schedule`, {
     data: block,
   });
@@ -110,15 +107,13 @@ export async function createBlock(
 /** The blocks without their ids, in a stable order, so two schedules compare by content. */
 export function normalized(blocks: ScheduleBlock[]): ScheduleBlock[] {
   return blocks
-    .map(
-      (block: ScheduleBlock): ScheduleBlock => ({
-        day_of_week: block.day_of_week,
-        start_time: block.start_time,
-        end_time: block.end_time,
-        supports_online: block.supports_online,
-        supports_in_person: block.supports_in_person,
-      }),
-    )
+    .map((block: ScheduleBlock): ScheduleBlock => ({
+      day_of_week: block.day_of_week,
+      start_time: block.start_time,
+      end_time: block.end_time,
+      supports_online: block.supports_online,
+      supports_in_person: block.supports_in_person,
+    }))
     .sort(
       (left: ScheduleBlock, right: ScheduleBlock): number =>
         left.day_of_week - right.day_of_week || left.start_time.localeCompare(right.start_time),
@@ -161,7 +156,9 @@ export async function recordBaseline(context: APIRequestContext): Promise<void> 
 export function recordedBaseline(): ScheduleBlock[] {
   const recorded: string | undefined = process.env[BASELINE_ENV];
   if (recorded === undefined) {
-    throw new Error(`${BASELINE_ENV} is not set. Global setup records it, so run through the config.`);
+    throw new Error(
+      `${BASELINE_ENV} is not set. Global setup records it, so run through the config.`,
+    );
   }
 
   return JSON.parse(recorded) as ScheduleBlock[];

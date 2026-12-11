@@ -47,29 +47,29 @@ docker-compose --profile e2e run --rm playwright-landing \
 
 ## Test files
 
-| File                                  | What it covers                                          |
-|---------------------------------------|---------------------------------------------------------|
-| `reservation-happy-path.spec.ts`      | Browse → pick slot → submit request → "Solicitud recibida" |
-| `reservation-form-validation.spec.ts` | Native required + email validation block submission     |
-| `slot-browser.spec.ts`                | Availability + weekend gaps, week nav, modality toggle  |
-| `next-available-week.spec.ts`         | Stubbed API: rolling window past the calendar week, empty week |
+| File                                  | What it covers                                                     |
+| ------------------------------------- | ------------------------------------------------------------------ |
+| `reservation-happy-path.spec.ts`      | Browse → pick slot → submit request → "Solicitud recibida"         |
+| `reservation-form-validation.spec.ts` | Native required + email validation block submission                |
+| `slot-browser.spec.ts`                | Availability + weekend gaps, week nav, modality toggle             |
+| `next-available-week.spec.ts`         | Stubbed API: rolling window past the calendar week, empty week     |
 | `modality-first.spec.ts`              | Modality gate, preselection by zone, browsed modality is submitted |
-| `in-person-only-schedule.spec.ts`     | Swaps the schedule for one in-person-only block, then restores it |
-| `schedule-swap-recovery.spec.ts`      | A swap whose restore never ran is still undone by the next one |
-| `reservation-navigation.spec.ts`      | "Cambiar horario" back nav + "Reservar otra cita" restart |
-| `fixtures/helpers.ts`                 | Modality/slot/form helpers + env constants              |
-| `fixtures/schedule.ts`                | Therapist-API schedule swap, baseline, and restore      |
+| `in-person-only-schedule.spec.ts`     | Swaps the schedule for one in-person-only block, then restores it  |
+| `schedule-swap-recovery.spec.ts`      | A swap whose restore never ran is still undone by the next one     |
+| `reservation-navigation.spec.ts`      | "Cambiar horario" back nav + "Reservar otra cita" restart          |
+| `fixtures/helpers.ts`                 | Modality/slot/form helpers + env constants                         |
+| `fixtures/schedule.ts`                | Therapist-API schedule swap, baseline, and restore                 |
 | `global-setup.ts`                     | Waits for API, asserts availability, records the schedule baseline |
 
 ## Env overrides
 
-| Variable               | Default (inside container)  |
-|------------------------|-----------------------------|
-| `LANDING_URL`          | `http://127.0.0.1:4321`     |
-| `API_BASE_URL`         | `http://nginx/api`          |
-| `PUBLIC_API_BASE_URL`  | `http://nginx/api`          |
-| `THERAPIST_EMAIL`      | `therapist@example.com`     |
-| `THERAPIST_PASSWORD`   | `VerifyPass1!`              |
+| Variable              | Default (inside container) |
+| --------------------- | -------------------------- |
+| `LANDING_URL`         | `http://127.0.0.1:4321`    |
+| `API_BASE_URL`        | `http://nginx/api`         |
+| `PUBLIC_API_BASE_URL` | `http://nginx/api`         |
+| `THERAPIST_EMAIL`     | `therapist@example.com`    |
+| `THERAPIST_PASSWORD`  | `VerifyPass1!`             |
 
 (Compose maps `LANDING_API_BASE_URL` → both `API_BASE_URL` and `PUBLIC_API_BASE_URL`.)
 

@@ -27,6 +27,8 @@
     {slot.duration_minutes} min
   </span>
   {#if isLoading}
-    <span class="ml-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-brand-500 border-t-transparent"></span>
+    <span
+      class="ml-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-brand-500 border-t-transparent"
+    ></span>
   {/if}
 </button>

@@ -24,11 +24,7 @@
   interface Props {
     /** Chosen before the grid renders. The toggle below can still change it. */
     initialModality: Modality;
-    onSlotSelected: (
-      slot: SlotData,
-      modality: Modality,
-      practiceZone: string,
-    ) => void;
+    onSlotSelected: (slot: SlotData, modality: Modality, practiceZone: string) => void;
     errorMessage?: string;
   }
 
@@ -82,9 +78,7 @@
       // modality, and clicking it would submit a slot nobody can host.
       slots = [];
       error =
-        err instanceof ApiError
-          ? err.message
-          : 'Error de conexión. Por favor intenta de nuevo.';
+        err instanceof ApiError ? err.message : 'Error de conexión. Por favor intenta de nuevo.';
     } finally {
       isLoading = false;
     }
@@ -224,7 +218,11 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-3">
       {#each weekDates as dayKey}
         {@const daySlots = slotsByDay[dayKey] ?? []}
-        <div class="rounded-xl border {daySlots.length > 0 ? 'border-neutral-200 bg-white' : 'border-neutral-100 bg-neutral-50'} p-3">
+        <div
+          class="rounded-xl border {daySlots.length > 0
+            ? 'border-neutral-200 bg-white'
+            : 'border-neutral-100 bg-neutral-50'} p-3"
+        >
           <div class="mb-2 text-center">
             <div class="text-xs font-medium capitalize text-neutral-500">
               {formatWeekdayDayKey(dayKey)}
@@ -245,9 +243,7 @@
               {/each}
             </div>
           {:else}
-            <p class="py-4 text-center text-xs text-neutral-400">
-              Sin disponibilidad
-            </p>
+            <p class="py-4 text-center text-xs text-neutral-400">Sin disponibilidad</p>
           {/if}
         </div>
       {/each}
