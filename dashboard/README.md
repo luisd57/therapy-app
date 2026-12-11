@@ -9,14 +9,14 @@ Private portal for the therapist and her patients. Angular 21 + Angular Material
 pages), `ui/` (presentational), `data-access/` (API services, stores), and `utils/`, creating only
 the sub-folders it needs.
 
-| Domain | State |
-| ------ | ----- |
-| `auth/` | Login (therapist + patient), registration, forgot/reset password |
-| `layout/` | Role-based navigation and shell |
-| `patients/` | Patient list, invite, resend, revoke |
-| `appointments/` | Route stub, not implemented yet |
-| `schedule/` | Route stub, not implemented yet |
-| `shared/` | Services, guards, interceptors used across domains |
+| Domain          | State                                                            |
+| --------------- | ---------------------------------------------------------------- |
+| `auth/`         | Login (therapist + patient), registration, forgot/reset password |
+| `layout/`       | Role-based navigation and shell                                  |
+| `patients/`     | Patient list, invite, resend, revoke                             |
+| `appointments/` | Route stub, not implemented yet                                  |
+| `schedule/`     | Route stub, not implemented yet                                  |
+| `shared/`       | Services, guards, interceptors used across domains               |
 
 The full conventions (dependency flow, file naming, no NgModules) are in
 `.claude/rules/dashboard-angular.md`.
@@ -39,6 +39,10 @@ components are `<name>.component.ts`, and both live under the owning domain rath
 top-level `components/` folder.
 
 ## Linting
+
+In Claude Code sessions, `.claude/hooks/format-on-edit.mjs` runs Prettier on each file right after
+a Write or Edit, so formatting never has to be fixed by hand. A file edited any other way (a
+shell command, another editor) is only caught by lint.
 
 ```bash
 npm run lint
