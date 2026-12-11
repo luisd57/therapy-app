@@ -44,8 +44,9 @@ before it became a trait.
 
 ## Enforced by PHPStan
 
-Rules in `API/tests/PHPStan/Rule/`, registered in `phpstan.dist.neon`. They only look at code under
-`App\Tests`, and they read shapes, not meaning.
+Rules in `API/tests/PHPStan/Rule/`, registered in `phpstan.dist.neon`. The ones below only look at
+code under `App\Tests`, and they read shapes, not meaning. `DomainExceptionLocationRule` reads `src/`
+(see api-architecture.md).
 
 - No `assertEquals` or `assertNotEquals`. The date comparator sees the instant, not the offset, so a wrong zone passes. Use `assertSame`, or `assertInstantIs` for an instant.
 - No `markTestSkipped` or `markTestIncomplete`. A skipped test lets the suite shrink without failing. Fix it or delete it.

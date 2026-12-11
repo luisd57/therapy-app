@@ -38,8 +38,8 @@ docker-compose exec php vendor/bin/phpunit    # Full API suite
 # Static analysis, level 10 with no baseline (ADR-0008)
 docker-compose exec php vendor/bin/phpstan analyse --memory-limit=1G
 docker-compose exec php vendor/bin/deptrac analyse  # Layer direction, rules in API/deptrac.yaml
-# Mutation testing, one file. Needs per-worker databases first (dev-gotchas.md, ADR-0010)
-docker-compose exec php vendor/bin/infection --threads=8 --only-covering-test-cases src/<path>
+# Mutation testing on src/ paths, creating the per-worker test databases first (ADR-0010)
+bash scripts/infection.sh src/<path>
 ```
 
 ## Appointment Status Lifecycle
