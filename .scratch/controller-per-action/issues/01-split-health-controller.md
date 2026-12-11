@@ -39,7 +39,7 @@ would add transaction wrapping these tests have no use for.
 
 - [x] Each action lives in its own `final` class whose only public method is `__invoke()`
 - [x] `Health/HealthController.php` is deleted
-- [x] `debug:router` output is byte-identical before and after: same route names, methods and URLs
+- [x] `debug:router` output is byte-identical before and after: same route names, methods and URLs
       Same 42 lines and identical as a set, but not byte-identical: `api_health` and `api_index`
       swap listing positions, because attribute discovery is alphabetical by class and
       `ApiRootController` sorts first. The two URLs do not overlap, so match order cannot change

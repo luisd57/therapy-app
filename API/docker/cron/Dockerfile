@@ -30,8 +30,8 @@ WORKDIR /var/www/html
 RUN useradd -ms /bin/bash symfony \
     && chown -R symfony:symfony /var/www/html
 
-# Install crontab for symfony user. Strip CR first: a CRLF copy ends every job
-# line in \r, and sh fails it with "Bad fd number" instead of running anything.
+# Install crontab for symfony user. Strip CR first: .gitattributes keeps it LF, but a checkout
+# made before that rule can still be CRLF (see "Line endings" in .claude/rules/dev-gotchas.md).
 COPY docker/cron/crontab /tmp/crontab
 RUN sed -i 's/\r$//' /tmp/crontab \
     && crontab -u symfony /tmp/crontab \
