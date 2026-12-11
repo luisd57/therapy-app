@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Runs Infection on the given src/ paths after making sure every worker has its test database.
-# Without therapy_db_test<n> each integration test fails on the connection, Infection counts that
-# as a kill and the score reads near 100%. See .claude/rules/dev-gotchas.md and ADR-0010.
+# Runs Infection on src/ paths after creating the per-worker test databases (dev-gotchas.md).
 # Usage: bash scripts/infection.sh src/Application/Shared/InstantParser.php [more src/ paths]
 
 set -euo pipefail
@@ -13,6 +11,12 @@ if [[ $# -eq 0 ]]; then
   exit 1
 fi
 
+# therapy_php mounts the main checkout, so from a worktree this would mutate main's code.
+if [[ "$(git rev-parse --path-format=absolute --git-dir)" != "$(git rev-parse --path-format=absolute --git-common-dir)" ]]; then
+  echo "This is a worktree. Run it from the main checkout." >&2
+  exit 1
+fi
+
 cd "$(git rev-parse --show-toplevel)"
 
 if ! docker compose ps --status running --services | grep -qx php; then
@@ -20,7 +24,6 @@ if ! docker compose ps --status running --services | grep -qx php; then
   exit 1
 fi
 
-# Both commands are no-ops once a worker's database exists and is migrated.
 for n in $(seq 1 "$threads"); do
   MSYS_NO_PATHCONV=1 docker compose exec -T -e TEST_TOKEN="$n" php sh -c \
     'php bin/console doctrine:database:create --env=test --if-not-exists -q && php bin/console doctrine:migrations:migrate --env=test --no-interaction -q'

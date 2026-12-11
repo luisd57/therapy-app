@@ -32,6 +32,13 @@ const cases = [
   ['perl -e with a doubled backslash', bash(`perl -pi -e 's/a${BS2}b/c/' f`), 'DENY'],
   ['php -r with a doubled backslash', bash(`php -r 'echo "App${BS2}Domain";'`), 'DENY'],
   ['heredoc carrying a doubled backslash', bash(`cat > f.mjs <<'JS'\nconst r = /[${BS2}/]/;\nJS`), 'DENY'],
+  ['php -r through docker compose exec', bash(`MSYS_NO_PATHCONV=1 docker compose exec -T php php -r 'echo "App${BS2}Domain";'`), 'DENY'],
+  ['sed behind xargs', bash(`git ls-files | xargs sed -i 's/a${BS2}b/c/'`), 'DENY'],
+  ['sed behind env', bash(`env LC_ALL=C sed -i 's/a${BS2}b/c/' f`), 'DENY'],
+  ['sed by full path', bash(`/usr/bin/sed -i 's/a${BS2}b/c/' f`), 'DENY'],
+  ['node -pe', bash(`node -pe '"a${BS2}b"'`), 'DENY'],
+  ['perl -E', bash(`perl -E 'say "a${BS2}b"'`), 'DENY'],
+  ['sed inside sh -c', bash(`docker compose exec -T php sh -c 'sed -i "s/a${BS2}b/c/" f'`), 'DENY'],
 
   ['single backslashes in sed survive', bash(`sed -i 's/${BS}(a${BS})/${BS}1/' f`), 'ALLOW'],
   ['single backslashes in a heredoc survive', bash(`cat > f.php <<'EOF'\nuse App${BS}Domain${BS}Foo;\nEOF`), 'ALLOW'],
@@ -39,6 +46,8 @@ const cases = [
   ['running a script file', bash('node scripts/config-agreement.test.mjs'), 'ALLOW'],
   ['sed named inside a commit message', bash(`git commit -m "drop sed -i s/a${BS2}b/"`), 'ALLOW'],
   ['no backslash at all', bash(`sed -i 's/50/90/' .env.example`), 'ALLOW'],
+  ['sed named inside a grep pattern', bash(`grep -n 'run sed -i a${BS2}b' notes.md`), 'ALLOW'],
+  ['heredoc marker inside quotes', bash(`echo "a <<b" "${BS2}"`), 'ALLOW'],
 
   // The stripping is the Bash tool's. PowerShell has no backslash escape.
   ['PowerShell keeps its backslashes', { tool_name: 'PowerShell', tool_input: { command: `node -e 'console.log("a${BS2}b")'` } }, 'ALLOW'],
@@ -53,5 +62,5 @@ for (const [name, payload, want] of cases) {
   if (!ok) bad++;
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${want.padEnd(5)} ${name}${ok ? '' : `  -> got ${verdict}`}`);
 }
-console.log(bad ? `${bad} FAILED` : 'all pass');
-process.exit(bad ? 1 : 0);
+console.log(`\n${cases.length - bad}/${cases.length} passed`);
+process.exit(bad === 0 ? 0 : 1);

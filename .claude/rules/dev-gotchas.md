@@ -73,9 +73,10 @@ more. Incident history and dates belong in project memory, not here.
 - Infection sets `TEST_TOKEN` per worker, from 1, even at one thread, and the test database name
   ends with it. With no `therapy_db_test1` every integration test fails on the connection and
   Infection counts each failure as a kill, so the score reads near 100% and is false.
-  `scripts/infection.sh` creates and migrates one database per thread before it runs. Calling
-  Infection any other way, prove the setup with `--noop` first: it mutates nothing, so any mutant
-  it reports killed is a broken setup. A full run is 13 to 19 minutes (ADR-0010).
+  `scripts/infection.sh` creates and migrates one database per thread before it runs. That is one
+  of the three setup conditions in ADR-0010, so on a first run, or after changing a helper that
+  keeps state, still prove the setup with `--noop`: it mutates nothing, so any mutant it reports
+  killed is a broken setup. A full run is 13 to 19 minutes.
 - Test-env kernel logs go to `var/cache/test/kernel.log`, not stderr. Infection stops its initial
   run on the first stderr write, so a test that prints there breaks mutation testing, not PHPUnit.
 - `SymfonyStyle` blocks (`success`, `error`, `note` and the rest) wrap at the terminal width, and
