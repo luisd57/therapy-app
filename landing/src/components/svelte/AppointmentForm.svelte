@@ -87,7 +87,11 @@
             onBack('Este horario ya no está disponible.');
             return;
           }
-          if (retryErr instanceof ApiError && retryErr.code === 'VALIDATION_ERROR' && retryErr.details) {
+          if (
+            retryErr instanceof ApiError &&
+            retryErr.code === 'VALIDATION_ERROR' &&
+            retryErr.details
+          ) {
             fieldErrors = retryErr.details;
           } else {
             topError = retryErr instanceof ApiError ? retryErr.message : 'Error inesperado.';
@@ -111,20 +115,15 @@
 <div class="mx-auto max-w-lg">
   <!-- Selected slot header -->
   <div class="mb-6 rounded-xl bg-brand-50 border border-brand-200 p-4 text-center">
-    <SlotTimeSummary
-      startTime={slot.start_time}
-      {viewerZone}
-      {practiceZone}
-    />
-    <span class="mt-2 inline-block rounded-full bg-brand-100 px-3 py-1 text-xs font-medium text-brand-700">
+    <SlotTimeSummary startTime={slot.start_time} {viewerZone} {practiceZone} />
+    <span
+      class="mt-2 inline-block rounded-full bg-brand-100 px-3 py-1 text-xs font-medium text-brand-700"
+    >
       {modalityLabel}
     </span>
   </div>
 
-  <button
-    onclick={() => onBack()}
-    class="mb-4 text-sm text-neutral-600 hover:text-neutral-900"
-  >
+  <button onclick={() => onBack()} class="mb-4 text-sm text-neutral-600 hover:text-neutral-900">
     &larr; Cambiar horario
   </button>
 
@@ -140,7 +139,13 @@
     </div>
   {/if}
 
-  <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="space-y-4">
+  <form
+    onsubmit={(e) => {
+      e.preventDefault();
+      handleSubmit();
+    }}
+    class="space-y-4"
+  >
     <div>
       <label for="fullName" class="block text-sm font-medium text-neutral-700 mb-1">
         Nombre completo
@@ -150,7 +155,9 @@
         type="text"
         bind:value={fullName}
         required
-        class="w-full rounded-lg border {fieldErrors.full_name ? 'border-red-400' : 'border-neutral-300'}
+        class="w-full rounded-lg border {fieldErrors.full_name
+          ? 'border-red-400'
+          : 'border-neutral-300'}
                px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
       />
       {#if fieldErrors.full_name}
@@ -159,16 +166,16 @@
     </div>
 
     <div>
-      <label for="phone" class="block text-sm font-medium text-neutral-700 mb-1">
-        Teléfono
-      </label>
+      <label for="phone" class="block text-sm font-medium text-neutral-700 mb-1"> Teléfono </label>
       <input
         id="phone"
         type="tel"
         bind:value={phone}
         required
         placeholder="+584141234567"
-        class="w-full rounded-lg border {fieldErrors.phone ? 'border-red-400' : 'border-neutral-300'}
+        class="w-full rounded-lg border {fieldErrors.phone
+          ? 'border-red-400'
+          : 'border-neutral-300'}
                px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
       />
       {#if fieldErrors.phone}
@@ -185,7 +192,9 @@
         type="email"
         bind:value={email}
         required
-        class="w-full rounded-lg border {fieldErrors.email ? 'border-red-400' : 'border-neutral-300'}
+        class="w-full rounded-lg border {fieldErrors.email
+          ? 'border-red-400'
+          : 'border-neutral-300'}
                px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
       />
       {#if fieldErrors.email}
@@ -195,15 +204,15 @@
 
     <div class="grid grid-cols-2 gap-4">
       <div>
-        <label for="city" class="block text-sm font-medium text-neutral-700 mb-1">
-          Ciudad
-        </label>
+        <label for="city" class="block text-sm font-medium text-neutral-700 mb-1"> Ciudad </label>
         <input
           id="city"
           type="text"
           bind:value={city}
           required
-          class="w-full rounded-lg border {fieldErrors.city ? 'border-red-400' : 'border-neutral-300'}
+          class="w-full rounded-lg border {fieldErrors.city
+            ? 'border-red-400'
+            : 'border-neutral-300'}
                  px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
         />
         {#if fieldErrors.city}
@@ -211,15 +220,15 @@
         {/if}
       </div>
       <div>
-        <label for="country" class="block text-sm font-medium text-neutral-700 mb-1">
-          País
-        </label>
+        <label for="country" class="block text-sm font-medium text-neutral-700 mb-1"> País </label>
         <input
           id="country"
           type="text"
           bind:value={country}
           required
-          class="w-full rounded-lg border {fieldErrors.country ? 'border-red-400' : 'border-neutral-300'}
+          class="w-full rounded-lg border {fieldErrors.country
+            ? 'border-red-400'
+            : 'border-neutral-300'}
                  px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
         />
         {#if fieldErrors.country}
