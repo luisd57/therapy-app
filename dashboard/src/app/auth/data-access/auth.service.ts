@@ -23,10 +23,7 @@ export class AuthService {
 
   login(request: LoginRequest): Observable<CurrentUser> {
     return this.http
-      .post<ApiResponse<LoginData>>(
-        `${environment.apiUrl}/auth/therapist/login`,
-        request,
-      )
+      .post<ApiResponse<LoginData>>(`${environment.apiUrl}/auth/therapist/login`, request)
       .pipe(
         map((response: ApiResponse<LoginData>): LoginData => {
           if (!response.success || !response.data) {
@@ -44,10 +41,7 @@ export class AuthService {
 
   patientLogin(request: LoginRequest): Observable<CurrentUser> {
     return this.http
-      .post<ApiResponse<LoginData>>(
-        `${environment.apiUrl}/auth/patient/login`,
-        request,
-      )
+      .post<ApiResponse<LoginData>>(`${environment.apiUrl}/auth/patient/login`, request)
       .pipe(
         map((response: ApiResponse<LoginData>): LoginData => {
           if (!response.success || !response.data) {
@@ -65,9 +59,7 @@ export class AuthService {
 
   validateInvitation(token: string): Observable<InvitationData> {
     return this.http
-      .get<ApiResponse<InvitationData>>(
-        `${environment.apiUrl}/auth/invitation/validate/${token}`,
-      )
+      .get<ApiResponse<InvitationData>>(`${environment.apiUrl}/auth/invitation/validate/${token}`)
       .pipe(
         map((response: ApiResponse<InvitationData>): InvitationData => {
           if (!response.success || !response.data) {
@@ -79,32 +71,24 @@ export class AuthService {
   }
 
   register(request: RegisterRequest): Observable<void> {
-    return this.http
-      .post<ApiResponse<void>>(`${environment.apiUrl}/auth/register`, request)
-      .pipe(
-        map((response: ApiResponse<void>): void => {
-          if (!response.success) {
-            throw new Error(response.error?.message ?? 'Registration failed');
-          }
-        }),
-      );
+    return this.http.post<ApiResponse<void>>(`${environment.apiUrl}/auth/register`, request).pipe(
+      map((response: ApiResponse<void>): void => {
+        if (!response.success) {
+          throw new Error(response.error?.message ?? 'Registration failed');
+        }
+      }),
+    );
   }
 
   forgotPassword(request: ForgotPasswordRequest): Observable<void> {
     return this.http
-      .post<ApiResponse<void>>(
-        `${environment.apiUrl}/auth/password/forgot`,
-        request,
-      )
+      .post<ApiResponse<void>>(`${environment.apiUrl}/auth/password/forgot`, request)
       .pipe(map((): undefined => undefined));
   }
 
   resetPassword(request: ResetPasswordRequest): Observable<void> {
     return this.http
-      .post<ApiResponse<void>>(
-        `${environment.apiUrl}/auth/password/reset`,
-        request,
-      )
+      .post<ApiResponse<void>>(`${environment.apiUrl}/auth/password/reset`, request)
       .pipe(
         map((response: ApiResponse<void>): void => {
           if (!response.success) {

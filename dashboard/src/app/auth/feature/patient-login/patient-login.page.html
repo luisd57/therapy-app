@@ -11,7 +11,10 @@
           @if (loginForm.controls.email.hasError('required') && loginForm.controls.email.touched) {
             <mat-error>El correo electrónico es obligatorio</mat-error>
           }
-          @if (loginForm.controls.email.hasError('email') && !loginForm.controls.email.hasError('required')) {
+          @if (
+            loginForm.controls.email.hasError('email') &&
+            !loginForm.controls.email.hasError('required')
+          ) {
             <mat-error>Ingresa un correo electrónico válido</mat-error>
           }
         </mat-form-field>
@@ -25,15 +28,17 @@
             autocomplete="current-password"
           />
           <button
-              mat-icon-button
-              matSuffix
-              type="button"
-              [attr.aria-label]="hidePassword() ? 'Mostrar contraseña' : 'Ocultar contraseña'"
-              (click)="hidePassword.set(!hidePassword())"
-            >
+            mat-icon-button
+            matSuffix
+            type="button"
+            [attr.aria-label]="hidePassword() ? 'Mostrar contraseña' : 'Ocultar contraseña'"
+            (click)="hidePassword.set(!hidePassword())"
+          >
             <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
-          @if (loginForm.controls.password.hasError('required') && loginForm.controls.password.touched) {
+          @if (
+            loginForm.controls.password.hasError('required') && loginForm.controls.password.touched
+          ) {
             <mat-error>La contraseña es obligatoria</mat-error>
           }
         </mat-form-field>

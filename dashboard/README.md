@@ -49,7 +49,8 @@ npm run lint
 npm run lint:fix
 ```
 
-The CI `test` job runs `lint` and fails the build on any error, so run it before pushing.
+`lint` runs ESLint, then `prettier --check`. `lint:fix` fixes what ESLint can and formats with
+Prettier. The CI `test` job runs `lint` and fails the build on any error, so run it before pushing.
 
 ## Building
 

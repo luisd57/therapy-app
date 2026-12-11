@@ -25,26 +25,24 @@ export class CurrentUserService {
       return EMPTY;
     }
 
-    return this.http
-      .get<ApiResponse<CurrentUser>>(`${environment.apiUrl}/auth/me`)
-      .pipe(
-        tap((response: ApiResponse<CurrentUser>): void => {
-          if (response.success && response.data) {
-            this.user.set(response.data);
-            localStorage.setItem(USER_KEY, JSON.stringify(response.data));
-          } else {
-            this.clearLocal();
-          }
-        }),
-        catchError((): Observable<never> => {
+    return this.http.get<ApiResponse<CurrentUser>>(`${environment.apiUrl}/auth/me`).pipe(
+      tap((response: ApiResponse<CurrentUser>): void => {
+        if (response.success && response.data) {
+          this.user.set(response.data);
+          localStorage.setItem(USER_KEY, JSON.stringify(response.data));
+        } else {
           this.clearLocal();
-          return EMPTY;
-        }),
-        map((): undefined => undefined),
-        finalize((): void => {
-          this.initialized.set(true);
-        }),
-      );
+        }
+      }),
+      catchError((): Observable<never> => {
+        this.clearLocal();
+        return EMPTY;
+      }),
+      map((): undefined => undefined),
+      finalize((): void => {
+        this.initialized.set(true);
+      }),
+    );
   }
 
   signIn(user: CurrentUser): void {

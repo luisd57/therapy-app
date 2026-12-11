@@ -53,7 +53,9 @@ function zoneOffsetMinutes(timeZone: string, at: Date): number {
   const lookup: (type: Intl.DateTimeFormatPartTypes) => number = (
     type: Intl.DateTimeFormatPartTypes,
   ): number =>
-    Number(parts.find((part: Intl.DateTimeFormatPart): boolean => part.type === type)?.value ?? '0');
+    Number(
+      parts.find((part: Intl.DateTimeFormatPart): boolean => part.type === type)?.value ?? '0',
+    );
 
   const asUtc: number = Date.UTC(
     lookup('year'),

@@ -1,9 +1,5 @@
 <mat-sidenav-container class="shell-container">
-  <mat-sidenav
-    #sidenav
-    [mode]="isMobile() ? 'over' : 'side'"
-    [opened]="!isMobile()"
-  >
+  <mat-sidenav #sidenav [mode]="isMobile() ? 'over' : 'side'" [opened]="!isMobile()">
     <mat-nav-list>
       @for (item of navItems(); track item.route) {
         <a
@@ -29,7 +25,12 @@
       <span>Panel de terapia</span>
       <span class="spacer"></span>
       <span class="user-name">{{ currentUser.user()?.full_name }}</span>
-      <button mat-icon-button (click)="onLogout()" aria-label="Cerrar sesión" matTooltip="Cerrar sesión">
+      <button
+        mat-icon-button
+        (click)="onLogout()"
+        aria-label="Cerrar sesión"
+        matTooltip="Cerrar sesión"
+      >
         <mat-icon>logout</mat-icon>
       </button>
     </mat-toolbar>
