@@ -32,6 +32,21 @@ more. Incident history and dates belong in project memory, not here.
   follows a config copy, the hand-written bindings are gone and the next container compile fails on
   `RateLimitSubscriber`'s `$apiLoginLimiter`. Re-check after any recipe runs.
 
+## Line endings
+
+`.gitattributes` forces LF in every checkout because `core.autocrlf=true` (the Windows default,
+set here) made the working copy CRLF while the index held LF. That broke four things:
+- The crontab: every job line ends in `\r`, sh fails it with "Bad fd number", and the jobs
+  silently never run.
+- `bin/console`: the shebang reads `php\r`, so the container answers "env: 'php\r': No such file
+  or directory".
+- `API/config/reference.php`: the container rewrites it with LF, so a CRLF checkout shows it as
+  modified while `git diff` is empty.
+- Node edit scripts: a match string with `\n` misses every line ending in `\r\n`.
+
+A checkout made before the rule can still be CRLF. `git ls-files --eol` shows `w/crlf` for it.
+Convert those files to LF and `git status` stays clean.
+
 ## Testing
 
 - Auditing the suite with `grep -l` measures the file, not the test. A file that freezes the clock
