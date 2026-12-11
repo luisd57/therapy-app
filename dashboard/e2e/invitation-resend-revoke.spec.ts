@@ -30,10 +30,7 @@ test('resend + revoke transitions the invitation row through expected states', a
   expect(matchingEmails.length).toBeGreaterThanOrEqual(2);
 
   // Revoke the still-Pending row.
-  await allRowsForEmail
-    .filter({ hasText: 'Pendiente' })
-    .getByLabel('Acciones')
-    .click();
+  await allRowsForEmail.filter({ hasText: 'Pendiente' }).getByLabel('Acciones').click();
   await page.getByRole('menuitem', { name: 'Revocar' }).click();
   await page.getByRole('button', { name: 'Revocar' }).click();
 

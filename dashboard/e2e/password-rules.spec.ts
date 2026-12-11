@@ -83,14 +83,20 @@ test.describe('Password rules - register screen', (): void => {
     const patientCtx: BrowserContext = await browser.newContext({ storageState: undefined });
     const patientPage: Page = await patientCtx.newPage();
     await patientPage.goto(`/register?token=${token}`);
-    const passwordField: Locator = patientPage.getByRole('textbox', { name: 'Contraseña', exact: true });
+    const passwordField: Locator = patientPage.getByRole('textbox', {
+      name: 'Contraseña',
+      exact: true,
+    });
 
     // One rule, not the full sweep. Enough to catch register dropping the shared validator.
     await fillAndBlur(passwordField, 'Abcdefg1');
     await expect(patientPage.getByText(STRENGTH_MESSAGE)).toBeVisible();
 
     await fillAndBlur(passwordField, 'ValidPass1!');
-    await fillAndBlur(patientPage.getByRole('textbox', { name: 'Confirmar contraseña' }), 'ValidPass1!');
+    await fillAndBlur(
+      patientPage.getByRole('textbox', { name: 'Confirmar contraseña' }),
+      'ValidPass1!',
+    );
     await expect(patientPage.getByRole('button', { name: 'Crear cuenta' })).toBeEnabled();
     await expect(patientPage.getByText(STRENGTH_MESSAGE)).toBeHidden();
 

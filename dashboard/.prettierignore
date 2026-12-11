@@ -1,0 +1,2 @@
+# Local editor config git does not track, so lint checks only what CI sees.
+.vscode/

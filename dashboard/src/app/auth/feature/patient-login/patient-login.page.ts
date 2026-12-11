@@ -1,5 +1,11 @@
 import { Component, inject, signal, WritableSignal } from '@angular/core';
-import { ReactiveFormsModule, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -46,7 +52,9 @@ export class PatientLoginPage {
     this.authService.patientLogin(this.loginForm.getRawValue()).subscribe({
       error: (err: unknown): void => {
         this.isLoading.set(false);
-        this.errorMessage.set(extractErrorMessage(err, 'No se pudo iniciar sesión. Intenta de nuevo.'));
+        this.errorMessage.set(
+          extractErrorMessage(err, 'No se pudo iniciar sesión. Intenta de nuevo.'),
+        );
       },
     });
   }

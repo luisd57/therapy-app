@@ -3,8 +3,7 @@ import { Routes } from '@angular/router';
 export const patientsRoutes: Routes = [
   {
     path: '',
-    loadComponent: () =>
-      import('./patients-shell.component').then((c) => c.PatientsShellComponent),
+    loadComponent: () => import('./patients-shell.component').then((c) => c.PatientsShellComponent),
     children: [
       {
         path: '',
@@ -12,8 +11,7 @@ export const patientsRoutes: Routes = [
       },
       {
         path: 'invitations',
-        loadComponent: () =>
-          import('./invitations-list.page').then((c) => c.InvitationsListPage),
+        loadComponent: () => import('./invitations-list.page').then((c) => c.InvitationsListPage),
       },
     ],
   },

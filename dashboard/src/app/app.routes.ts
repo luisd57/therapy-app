@@ -26,9 +26,7 @@ export const routes: Routes = [
   {
     path: 'reset-password',
     loadComponent: () =>
-      import('./auth/feature/reset-password/reset-password.page').then(
-        (c) => c.ResetPasswordPage,
-      ),
+      import('./auth/feature/reset-password/reset-password.page').then((c) => c.ResetPasswordPage),
   },
   {
     path: '',

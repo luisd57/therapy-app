@@ -43,10 +43,9 @@ export class PatientsService {
 
   invite(payload: InvitePayload): Observable<Invitation> {
     return this.http
-      .post<ApiResponse<InvitationActionResponse>>(
-        `${environment.apiUrl}/therapist/patients/invite`,
-        payload,
-      )
+      .post<
+        ApiResponse<InvitationActionResponse>
+      >(`${environment.apiUrl}/therapist/patients/invite`, payload)
       .pipe(
         map(
           (response: ApiResponse<InvitationActionResponse>): Invitation =>
@@ -57,10 +56,9 @@ export class PatientsService {
 
   resend(id: string): Observable<Invitation> {
     return this.http
-      .post<ApiResponse<InvitationActionResponse>>(
-        `${environment.apiUrl}/therapist/invitations/${id}/resend`,
-        {},
-      )
+      .post<
+        ApiResponse<InvitationActionResponse>
+      >(`${environment.apiUrl}/therapist/invitations/${id}/resend`, {})
       .pipe(
         map(
           (response: ApiResponse<InvitationActionResponse>): Invitation =>
@@ -71,10 +69,9 @@ export class PatientsService {
 
   revoke(id: string): Observable<Invitation> {
     return this.http
-      .post<ApiResponse<InvitationActionResponse>>(
-        `${environment.apiUrl}/therapist/invitations/${id}/revoke`,
-        {},
-      )
+      .post<
+        ApiResponse<InvitationActionResponse>
+      >(`${environment.apiUrl}/therapist/invitations/${id}/revoke`, {})
       .pipe(
         map(
           (response: ApiResponse<InvitationActionResponse>): Invitation =>

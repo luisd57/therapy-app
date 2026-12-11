@@ -9,14 +9,14 @@ Private portal for the therapist and her patients. Angular 21 + Angular Material
 pages), `ui/` (presentational), `data-access/` (API services, stores), and `utils/`, creating only
 the sub-folders it needs.
 
-| Domain | State |
-| ------ | ----- |
-| `auth/` | Login (therapist + patient), registration, forgot/reset password |
-| `layout/` | Role-based navigation and shell |
-| `patients/` | Patient list, invite, resend, revoke |
-| `appointments/` | Route stub, not implemented yet |
-| `schedule/` | Route stub, not implemented yet |
-| `shared/` | Services, guards, interceptors used across domains |
+| Domain          | State                                                            |
+| --------------- | ---------------------------------------------------------------- |
+| `auth/`         | Login (therapist + patient), registration, forgot/reset password |
+| `layout/`       | Role-based navigation and shell                                  |
+| `patients/`     | Patient list, invite, resend, revoke                             |
+| `appointments/` | Route stub, not implemented yet                                  |
+| `schedule/`     | Route stub, not implemented yet                                  |
+| `shared/`       | Services, guards, interceptors used across domains               |
 
 The full conventions (dependency flow, file naming, no NgModules) are in
 `.claude/rules/dashboard-angular.md`.
@@ -45,7 +45,8 @@ npm run lint
 npm run lint:fix
 ```
 
-The CI `test` job runs `lint` and fails the build on any error, so run it before pushing.
+`lint` runs ESLint, then `prettier --check`. `lint:fix` fixes what ESLint can and formats with
+Prettier. The CI `test` job runs `lint` and fails the build on any error, so run it before pushing.
 
 ## Building
 

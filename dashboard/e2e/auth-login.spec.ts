@@ -5,11 +5,7 @@ import {
   type Page,
   type PlaywrightWorkerArgs,
 } from '@playwright/test';
-import {
-  THERAPIST_EMAIL,
-  loginAsTherapist,
-  loginExpectingError,
-} from './fixtures/helpers';
+import { THERAPIST_EMAIL, loginAsTherapist, loginExpectingError } from './fixtures/helpers';
 
 // Therapist and patient login share the same component/flow, so login behavior
 // is exercised with one role (therapist). Patient credentials are still exercised
