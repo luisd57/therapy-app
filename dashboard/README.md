@@ -40,6 +40,10 @@ top-level `components/` folder.
 
 ## Linting
 
+In Claude Code sessions, `.claude/hooks/format-on-edit.mjs` runs Prettier on each file right after
+a Write or Edit, so formatting never has to be fixed by hand. A file edited any other way (a
+shell command, another editor) is only caught by lint.
+
 ```bash
 npm run lint
 npm run lint:fix
