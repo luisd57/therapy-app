@@ -116,8 +116,10 @@ export class InvitationsListPage implements OnInit {
         'Se enviará un enlace nuevo y el anterior dejará de funcionar. El paciente recibirá un correo nuevo.',
       confirmLabel: 'Reenviar',
     };
-    const ref: MatDialogRef<ConfirmDialogComponent, boolean> =
-      this.dialog.open(ConfirmDialogComponent, { data });
+    const ref: MatDialogRef<ConfirmDialogComponent, boolean> = this.dialog.open(
+      ConfirmDialogComponent,
+      { data },
+    );
     ref.afterClosed().subscribe((confirmed: boolean | undefined): void => {
       if (!confirmed) return;
       this.patientsService.resend(invitation.id).subscribe({
@@ -135,13 +137,14 @@ export class InvitationsListPage implements OnInit {
   protected onRevoke(invitation: Invitation): void {
     const data: ConfirmDialogData = {
       title: '¿Revocar la invitación?',
-      message:
-        'El paciente no podrá usar el enlace de registro. Esta acción no se puede deshacer.',
+      message: 'El paciente no podrá usar el enlace de registro. Esta acción no se puede deshacer.',
       confirmLabel: 'Revocar',
       confirmColor: 'warn',
     };
-    const ref: MatDialogRef<ConfirmDialogComponent, boolean> =
-      this.dialog.open(ConfirmDialogComponent, { data });
+    const ref: MatDialogRef<ConfirmDialogComponent, boolean> = this.dialog.open(
+      ConfirmDialogComponent,
+      { data },
+    );
     ref.afterClosed().subscribe((confirmed: boolean | undefined): void => {
       if (!confirmed) return;
       this.patientsService.revoke(invitation.id).subscribe({

@@ -25,15 +25,20 @@ test('happy path: therapist invites → patient registers → row flips to used 
   const patientName: string = 'E2E Verify Patient';
 
   await inviteFromDialog(page, patientEmail, patientName);
-  await expect(
-    page.getByRole('row').filter({ hasText: patientEmail }).first(),
-  ).toContainText('Pendiente');
+  await expect(page.getByRole('row').filter({ hasText: patientEmail }).first()).toContainText(
+    'Pendiente',
+  );
 
   // Spanish medium date and time as the shared date utility renders it. The clock follows the browser's Spanish locale.
   await expect(
-    page.getByRole('row').filter({ hasText: patientEmail }).first().locator('td.mat-column-created_at'),
+    page
+      .getByRole('row')
+      .filter({ hasText: patientEmail })
+      .first()
+      .locator('td.mat-column-created_at'),
   ).toHaveText(
-    /^\d{1,2} (ene|feb|mar|abr|may|jun|jul|ago|sept|oct|nov|dic)\.? \d{4}, \d{1,2}:\d{2}(\s[ap]\.\sm\.)?$/,
+    // Edge whitespace is the template's line breaks, which the browser does not render.
+    /^\s*\d{1,2} (ene|feb|mar|abr|may|jun|jul|ago|sept|oct|nov|dic)\.? \d{4}, \d{1,2}:\d{2}(\s[ap]\.\sm\.)?\s*$/,
   );
 
   // Patient consumes the token in a SEPARATE context with no cookies.
@@ -52,9 +57,9 @@ test('happy path: therapist invites → patient registers → row flips to used 
   await page.evaluate((): void => {
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await expect(
-    page.getByRole('row').filter({ hasText: patientEmail }).first(),
-  ).toContainText('Usada');
+  await expect(page.getByRole('row').filter({ hasText: patientEmail }).first()).toContainText(
+    'Usada',
+  );
 
   // The patient now exists, so the registered list renders its paginator.
   await page.goto('/patients');

@@ -7,8 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "eslint \"src/**/*.{ts,html}\" \"e2e/**/*.ts\" playwright.config.ts",
-    "lint:fix": "npm run lint -- --fix",
+    "lint": "eslint \"src/**/*.{ts,html}\" \"e2e/**/*.ts\" playwright.config.ts && prettier --check .",
+    "lint:fix": "eslint --fix \"src/**/*.{ts,html}\" \"e2e/**/*.ts\" playwright.config.ts && prettier --write .",
     "typecheck:e2e": "tsc -p tsconfig.e2e.json --noEmit",
     "e2e": "playwright test"
   },

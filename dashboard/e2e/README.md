@@ -40,6 +40,7 @@ docker-compose --profile e2e run --rm playwright
 After the run, start `docker-compose --profile e2e up playwright-report` and open <http://localhost:9323> to replay each test step-by-step (DOM snapshots, video, network, console). See [Opening the report](#opening-the-report) below - `file://` does NOT work for the trace viewer.
 
 That single command:
+
 1. Spawns the playwright container (downloads the image on first run, ~2 GB).
 2. Runs `npm install` inside it (only re-resolves on first run / lockfile change).
 3. Executes `npx playwright test` against all `*.spec.ts` files in `dashboard/e2e/`.
@@ -72,18 +73,18 @@ docker-compose --profile e2e run --rm playwright \
 
 ## Test files
 
-| File                                       | What it covers                                          |
-|--------------------------------------------|---------------------------------------------------------|
-| `invitation-happy-path.spec.ts`            | Invite → register → list refreshes on visibility change |
-| `invitation-resend-revoke.spec.ts`         | Row state transitions (Pending → Revoked, new Pending after resend) |
-| `invitation-errors.spec.ts`                | Used token, garbage token, bad email, password mismatch |
-| `auth-login.spec.ts`                       | Therapist login happy path, bad credentials, form validation |
-| `auth-logout.spec.ts`                      | Logout clears session + re-protects routes              |
-| `auth-route-guards.spec.ts`                | Unauthenticated protected routes redirect to /login     |
-| `auth-password-reset.spec.ts`              | Forgot → emailed reset link → login with new password; bad token |
-| `password-rules.spec.ts`                   | Each password rule on the reset form, and register applies the same rules |
-| `fixtures/helpers.ts`                      | Shared helpers + env constants                          |
-| `global-setup.ts`                          | MailHog clear + therapist login pre-check               |
+| File                               | What it covers                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------- |
+| `invitation-happy-path.spec.ts`    | Invite → register → list refreshes on visibility change                   |
+| `invitation-resend-revoke.spec.ts` | Row state transitions (Pending → Revoked, new Pending after resend)       |
+| `invitation-errors.spec.ts`        | Used token, garbage token, bad email, password mismatch                   |
+| `auth-login.spec.ts`               | Therapist login happy path, bad credentials, form validation              |
+| `auth-logout.spec.ts`              | Logout clears session + re-protects routes                                |
+| `auth-route-guards.spec.ts`        | Unauthenticated protected routes redirect to /login                       |
+| `auth-password-reset.spec.ts`      | Forgot → emailed reset link → login with new password; bad token          |
+| `password-rules.spec.ts`           | Each password rule on the reset form, and register applies the same rules |
+| `fixtures/helpers.ts`              | Shared helpers + env constants                                            |
+| `global-setup.ts`                  | MailHog clear + therapist login pre-check                                 |
 
 Login/logout behavior is covered with one role (therapist) since both roles share
 the same components; patient credentials are exercised once in the reset spec. This
@@ -91,12 +92,12 @@ also keeps real logins under the API's 5/min/IP limit.
 
 ## Env overrides
 
-| Variable             | Default (inside container)           |
-|----------------------|--------------------------------------|
-| `DASHBOARD_URL`      | `http://dashboard:4200`              |
-| `MAILHOG_URL`        | `http://mailhog:8025`                |
-| `THERAPIST_EMAIL`    | `therapist@example.com`              |
-| `THERAPIST_PASSWORD` | `VerifyPass1!`                       |
+| Variable             | Default (inside container) |
+| -------------------- | -------------------------- |
+| `DASHBOARD_URL`      | `http://dashboard:4200`    |
+| `MAILHOG_URL`        | `http://mailhog:8025`      |
+| `THERAPIST_EMAIL`    | `therapist@example.com`    |
+| `THERAPIST_PASSWORD` | `VerifyPass1!`             |
 
 Set them in a `.env` at the repo root, or export them before the
 `docker-compose` call.

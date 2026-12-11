@@ -27,7 +27,9 @@
         <mat-card-title>Crea tu cuenta</mat-card-title>
       </mat-card-header>
       <mat-card-content>
-        <p class="welcome-text">Hola, {{ patientName() }}. Crea tu contraseña para completar tu registro.</p>
+        <p class="welcome-text">
+          Hola, {{ patientName() }}. Crea tu contraseña para completar tu registro.
+        </p>
 
         <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
           <mat-form-field appearance="outline">
@@ -47,10 +49,19 @@
             >
               <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
-            @if (registerForm.controls.password.hasError('required') && registerForm.controls.password.touched) {
+            @if (
+              registerForm.controls.password.hasError('required') &&
+              registerForm.controls.password.touched
+            ) {
               <mat-error>La contraseña es obligatoria</mat-error>
-            } @else if (registerForm.controls.password.hasError('passwordStrength') && registerForm.controls.password.touched) {
-              <mat-error>Debe tener entre 8 y 72 caracteres, con mayúscula, minúscula, número y carácter especial</mat-error>
+            } @else if (
+              registerForm.controls.password.hasError('passwordStrength') &&
+              registerForm.controls.password.touched
+            ) {
+              <mat-error
+                >Debe tener entre 8 y 72 caracteres, con mayúscula, minúscula, número y carácter
+                especial</mat-error
+              >
             }
           </mat-form-field>
 
@@ -71,12 +82,18 @@
             >
               <mat-icon>{{ hideConfirm() ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
-            @if (registerForm.controls.password_confirmation.hasError('required') && registerForm.controls.password_confirmation.touched) {
+            @if (
+              registerForm.controls.password_confirmation.hasError('required') &&
+              registerForm.controls.password_confirmation.touched
+            ) {
               <mat-error>Confirma tu contraseña</mat-error>
             }
           </mat-form-field>
 
-          @if (registerForm.hasError('passwordMatch') && registerForm.controls.password_confirmation.touched) {
+          @if (
+            registerForm.hasError('passwordMatch') &&
+            registerForm.controls.password_confirmation.touched
+          ) {
             <div class="error-message">Las contraseñas no coinciden</div>
           }
 
