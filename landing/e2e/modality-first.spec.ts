@@ -167,9 +167,7 @@ test.describe('A week whose only availability is in person', (): void => {
     }
 
     await page.route('**/appointments/next-available-week*', (route: Route): Promise<void> => {
-      const modality: string | null = new URL(
-        route.request().url(),
-      ).searchParams.get('modality');
+      const modality: string | null = new URL(route.request().url()).searchParams.get('modality');
       const slots: Record<string, unknown>[] = slotsFor(modality);
       return route.fulfill(
         json({
@@ -185,9 +183,7 @@ test.describe('A week whose only availability is in person', (): void => {
     });
 
     await page.route('**/appointments/available-slots*', (route: Route): Promise<void> => {
-      const modality: string | null = new URL(
-        route.request().url(),
-      ).searchParams.get('modality');
+      const modality: string | null = new URL(route.request().url()).searchParams.get('modality');
       const slots: Record<string, unknown>[] = slotsFor(modality);
       return route.fulfill(
         json({ slots, total_slots: slots.length, practice_timezone: PRACTICE_ZONE }),
@@ -247,9 +243,7 @@ test.describe('A refetch that fails after switching modality', (): void => {
     );
 
     await page.route('**/appointments/available-slots*', (route: Route): Promise<void> => {
-      const modality: string | null = new URL(
-        route.request().url(),
-      ).searchParams.get('modality');
+      const modality: string | null = new URL(route.request().url()).searchParams.get('modality');
 
       if (modality === 'IN_PERSON') {
         return route.fulfill({

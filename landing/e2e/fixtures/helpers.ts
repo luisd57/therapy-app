@@ -65,19 +65,13 @@ export async function openSlotBrowser(page: Page): Promise<void> {
  * Confirm a modality on the chooser. Nothing is fetched before this, so every
  * spec that wants a grid has to go through it.
  */
-export async function chooseModality(
-  page: Page,
-  modality: Modality = 'ONLINE',
-): Promise<void> {
+export async function chooseModality(page: Page, modality: Modality = 'ONLINE'): Promise<void> {
   await page.getByTestId(`modality-option-${modality}`).click();
   await page.getByTestId('modality-continue').click();
 }
 
 /** Open the flow, take the given modality, and wait for real availability. */
-export async function gotoSlotBrowser(
-  page: Page,
-  modality: Modality = 'ONLINE',
-): Promise<void> {
+export async function gotoSlotBrowser(page: Page, modality: Modality = 'ONLINE'): Promise<void> {
   await openSlotBrowser(page);
   await chooseModality(page, modality);
   // globalSetup guarantees seeded availability, so a slot button always appears

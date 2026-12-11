@@ -1,0 +1,3 @@
+# Build output git ignores at the repo root, which Prettier does not read from here.
+dist/
+.astro/

@@ -66,7 +66,9 @@ test.describe('Next available week', (): void => {
   }: PlaywrightTestArgs): Promise<void> => {
     // The window opens on Friday the 14th and runs seven days, but its slots
     // are Monday the 17th and Tuesday the 18th, the following calendar week.
-    const slots: Record<string, unknown>[] = SLOT_INSTANTS.map((instant: string): Record<string, unknown> => slotStub(instant));
+    const slots: Record<string, unknown>[] = SLOT_INSTANTS.map(
+      (instant: string): Record<string, unknown> => slotStub(instant),
+    );
 
     await stubApi(
       page,

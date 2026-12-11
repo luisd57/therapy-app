@@ -8,13 +8,9 @@ import {
   type Modality,
 } from '../types/api';
 
-const API_BASE =
-  import.meta.env.PUBLIC_API_BASE_URL ?? 'http://localhost:8080/api';
+const API_BASE = import.meta.env.PUBLIC_API_BASE_URL ?? 'http://localhost:8080/api';
 
-async function apiRequest<T>(
-  path: string,
-  options?: RequestInit,
-): Promise<T> {
+async function apiRequest<T>(path: string, options?: RequestInit): Promise<T> {
   const url = `${API_BASE}${path}`;
 
   const res = await fetch(url, {
@@ -53,18 +49,14 @@ export async function fetchAvailableSlots(params: {
     modality: params.modality,
   });
 
-  return apiRequest<SlotsResponse>(
-    `/appointments/available-slots?${searchParams}`,
-  );
+  return apiRequest<SlotsResponse>(`/appointments/available-slots?${searchParams}`);
 }
 
 export async function fetchNextAvailableWeek(params: {
   modality: Modality;
 }): Promise<NextAvailableWeekResponse> {
   const searchParams = new URLSearchParams({ modality: params.modality });
-  return apiRequest<NextAvailableWeekResponse>(
-    `/appointments/next-available-week?${searchParams}`,
-  );
+  return apiRequest<NextAvailableWeekResponse>(`/appointments/next-available-week?${searchParams}`);
 }
 
 export async function lockSlot(body: {
