@@ -4,7 +4,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 
 const APPS = new Set(['dashboard', 'landing']);
 const TOOLS = new Set(['Write', 'Edit']);
@@ -29,20 +29,28 @@ let payload;
 try { payload = JSON.parse(raw); } catch { quiet(); }
 
 if (!TOOLS.has(payload?.tool_name)) quiet();
-const file = payload?.tool_input?.file_path;
-const root = process.env.CLAUDE_PROJECT_DIR || payload?.cwd;
-if (typeof file !== 'string' || typeof root !== 'string') quiet();
+if (typeof payload?.tool_input?.file_path !== 'string') quiet();
+const file = resolve(typeof payload.cwd === 'string' ? payload.cwd : process.cwd(), payload.tool_input.file_path);
 
-const [app, ...rest] = relative(root, file).split(sep);
-if (!APPS.has(app) || rest.length === 0) quiet();
+function hasPrettierConfig(dir) {
+  try { return readdirSync(dir).some((name) => name.startsWith('.prettierrc')); } catch { return false; }
+}
 
-const appDir = join(root, app);
+// Nearest app folder above the file, found from the file itself, so a worktree's copy counts too.
+function appDirOf(path) {
+  for (let dir = dirname(path); dir !== dirname(dir); dir = dirname(dir)) {
+    if (APPS.has(basename(dir)) && hasPrettierConfig(dir)) return dir;
+  }
+  return null;
+}
+
+const appDir = appDirOf(file);
+if (appDir === null) quiet();
 const prettier = join(appDir, 'node_modules', 'prettier', 'bin', 'prettier.cjs');
-const hasConfig = existsSync(appDir) && readdirSync(appDir).some((name) => name.startsWith('.prettierrc'));
-if (!hasConfig || !existsSync(prettier)) quiet();
+if (!existsSync(prettier)) quiet();
 
 const before = contentOf(file);
-spawnSync(process.execPath, [prettier, '--write', '--ignore-unknown', '--log-level', 'silent', rest.join('/')], {
+spawnSync(process.execPath, [prettier, '--write', '--ignore-unknown', '--log-level', 'silent', relative(appDir, file)], {
   cwd: appDir,
   timeout: 20_000,
 });
@@ -51,7 +59,7 @@ if (before === null || contentOf(file) === before) quiet();
 process.stdout.write(JSON.stringify({
   hookSpecificOutput: {
     hookEventName: 'PostToolUse',
-    additionalContext: `Prettier reformatted ${relative(root, file)}. Read it again before the next Edit to it.`,
+    additionalContext: `Prettier reformatted ${file}. Read it again before the next Edit to it.`,
   },
 }));
 process.exit(0);

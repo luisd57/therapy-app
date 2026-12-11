@@ -24,6 +24,11 @@ writeFileSync(join(DASHBOARD, '.prettierignore'), '.vscode/\n');
 symlinkSync(REAL_MODULES, join(DASHBOARD, 'node_modules'), 'junction');
 // Prettier installed but no config, so only the config check keeps landing untouched.
 symlinkSync(REAL_MODULES, join(ROOT, 'landing', 'node_modules'), 'junction');
+// A session's own worktree, while CLAUDE_PROJECT_DIR still names the main root.
+const WORKTREE_APP = join(ROOT, '.claude', 'worktrees', 'w1', 'dashboard');
+mkdirSync(join(WORKTREE_APP, 'src', 'landing'), { recursive: true });
+writeFileSync(join(WORKTREE_APP, '.prettierrc'), '{ "singleQuote": true }\n');
+symlinkSync(REAL_MODULES, join(WORKTREE_APP, 'node_modules'), 'junction');
 
 const UGLY = 'const a = {b:"x"}\n';
 const PRETTY = "const a = { b: 'x' };\n";
@@ -57,6 +62,10 @@ const cases = [
     'dashboard/src/b.ts', PRETTY, true],
   ['an already formatted file stays quiet', () => edit('Edit', file('dashboard/src/c.ts', PRETTY)),
     'dashboard/src/c.ts', PRETTY, false],
+  ['a file in a worktree is formatted', () => edit('Write', file('.claude/worktrees/w1/dashboard/src/j.ts', UGLY)),
+    '.claude/worktrees/w1/dashboard/src/j.ts', PRETTY, true],
+  ['a folder named like an app inside one is not mistaken for it', () => edit('Write', file('.claude/worktrees/w1/dashboard/src/landing/k.ts', UGLY)),
+    '.claude/worktrees/w1/dashboard/src/landing/k.ts', PRETTY, true],
   ['an app with no Prettier config is left alone', () => edit('Write', file('landing/src/d.ts', UGLY)),
     'landing/src/d.ts', UGLY, false],
   ['files outside the apps are left alone', () => edit('Write', file('API/e.ts', UGLY)),
