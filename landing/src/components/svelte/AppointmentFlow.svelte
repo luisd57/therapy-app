@@ -20,7 +20,13 @@
   type FlowStep =
     | { step: 'choosing_modality'; preselected: Modality | null }
     | { step: 'browsing'; modality: Modality; errorMessage?: string }
-    | { step: 'filling_form'; slot: SlotData; modality: Modality; lockData: LockResponse | null; lockWarning?: string }
+    | {
+        step: 'filling_form';
+        slot: SlotData;
+        modality: Modality;
+        lockData: LockResponse | null;
+        lockWarning?: string;
+      }
     | { step: 'success'; modality: Modality; appointment: AppointmentSummary };
 
   // svelte-ignore state_referenced_locally (the zones are read once for the first step only)
@@ -33,11 +39,7 @@
     current = { step: 'browsing', modality };
   }
 
-  function handleSlotSelected(
-    slot: SlotData,
-    modality: Modality,
-    selectedPracticeZone: string,
-  ) {
+  function handleSlotSelected(slot: SlotData, modality: Modality, selectedPracticeZone: string) {
     practiceZone = selectedPracticeZone;
 
     // Optimistic: show form immediately, lock in background
@@ -54,7 +56,8 @@
         if (err instanceof ApiError && err.code === 'SLOT_NOT_AVAILABLE') {
           current = {
             ...current,
-            lockWarning: 'Este horario puede haber sido tomado, pero puedes enviar tu solicitud igual.',
+            lockWarning:
+              'Este horario puede haber sido tomado, pero puedes enviar tu solicitud igual.',
           };
         }
         // Network errors or other failures: silently proceed without lock
@@ -79,10 +82,7 @@
 
 <div>
   {#if current.step === 'choosing_modality'}
-    <ModalityChooser
-      preselected={current.preselected}
-      onChoose={handleModalityChosen}
-    />
+    <ModalityChooser preselected={current.preselected} onChoose={handleModalityChosen} />
   {:else if current.step === 'browsing'}
     <SlotBrowser
       initialModality={current.modality}

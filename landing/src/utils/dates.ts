@@ -25,8 +25,7 @@ export function detectTimeZone(): string {
  * Copy stays Spanish, so fall back to es-ES rather than to the browser default.
  */
 export function resolveLocale(): string {
-  const locale =
-    typeof navigator !== 'undefined' ? navigator.language : undefined;
+  const locale = typeof navigator !== 'undefined' ? navigator.language : undefined;
   return locale && locale.startsWith('es') ? locale : 'es-ES';
 }
 
@@ -75,8 +74,7 @@ export function weekStartForAvailability(
 ): string {
   // Earliest by instant, not by position: the API promises no ordering.
   const earliest = slotInstants.reduce<string | null>(
-    (found, instant) =>
-      found === null || new Date(instant) < new Date(found) ? instant : found,
+    (found, instant) => (found === null || new Date(instant) < new Date(found) ? instant : found),
     null,
   );
 
@@ -103,11 +101,7 @@ export function windowForKeys(dayKeys: string[]): { from: string; to: string } {
 }
 
 /** "9:00" / "9:00 a. m.", rendered in `timeZone`. */
-export function formatTime(
-  instant: string,
-  timeZone: string,
-  locale = resolveLocale(),
-): string {
+export function formatTime(instant: string, timeZone: string, locale = resolveLocale()): string {
   return new Date(instant).toLocaleTimeString(locale, {
     timeZone,
     hour: 'numeric',
@@ -134,10 +128,7 @@ export function formatFullDate(
  * calendar date, so re-interpreting it in a zone is what produced the old
  * off-by-one where a column read "lunes / 31 may".
  */
-export function formatShortDayKey(
-  dayKey: string,
-  locale = resolveLocale(),
-): string {
+export function formatShortDayKey(dayKey: string, locale = resolveLocale()): string {
   return new Date(`${dayKey}T00:00:00Z`).toLocaleDateString(locale, {
     timeZone: 'UTC',
     day: 'numeric',
@@ -146,10 +137,7 @@ export function formatShortDayKey(
 }
 
 /** "lunes" from a day key. */
-export function formatWeekdayDayKey(
-  dayKey: string,
-  locale = resolveLocale(),
-): string {
+export function formatWeekdayDayKey(dayKey: string, locale = resolveLocale()): string {
   return new Date(`${dayKey}T00:00:00Z`).toLocaleDateString(locale, {
     timeZone: 'UTC',
     weekday: 'long',
@@ -163,8 +151,7 @@ export function zoneLabel(timeZone: string, at: Date = new Date()): string {
     timeZone,
     timeZoneName: 'shortOffset',
   }).formatToParts(at);
-  const offset =
-    parts.find((part) => part.type === 'timeZoneName')?.value ?? 'GMT';
+  const offset = parts.find((part) => part.type === 'timeZoneName')?.value ?? 'GMT';
   return `${city} (${offset})`;
 }
 
@@ -177,8 +164,7 @@ export function offsetHoursBetween(
   toZone: string,
   at: Date = new Date(),
 ): number {
-  const minutes =
-    zoneOffsetMinutes(toZone, at) - zoneOffsetMinutes(fromZone, at);
+  const minutes = zoneOffsetMinutes(toZone, at) - zoneOffsetMinutes(fromZone, at);
   return Math.round((minutes / 60) * 100) / 100;
 }
 

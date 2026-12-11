@@ -126,18 +126,12 @@ describe('formatShortDayKey', () => {
 
 describe('zoneLabel', () => {
   it('names the city and its offset at that moment', () => {
-    expect(zoneLabel(CARACAS, new Date('2026-06-01T12:00:00Z'))).toBe(
-      'Caracas (GMT-4)',
-    );
+    expect(zoneLabel(CARACAS, new Date('2026-06-01T12:00:00Z'))).toBe('Caracas (GMT-4)');
   });
 
   it('reflects daylight saving rather than a fixed offset', () => {
-    expect(zoneLabel(MADRID, new Date('2026-01-15T12:00:00Z'))).toBe(
-      'Madrid (GMT+1)',
-    );
-    expect(zoneLabel(MADRID, new Date('2026-07-15T12:00:00Z'))).toBe(
-      'Madrid (GMT+2)',
-    );
+    expect(zoneLabel(MADRID, new Date('2026-01-15T12:00:00Z'))).toBe('Madrid (GMT+1)');
+    expect(zoneLabel(MADRID, new Date('2026-07-15T12:00:00Z'))).toBe('Madrid (GMT+2)');
   });
 });
 
@@ -147,12 +141,8 @@ describe('offsetHoursBetween', () => {
    * wrong for half of every year.
    */
   it('is five hours in European winter and six in summer', () => {
-    expect(
-      offsetHoursBetween(CARACAS, MADRID, new Date('2026-01-15T12:00:00Z')),
-    ).toBe(5);
-    expect(
-      offsetHoursBetween(CARACAS, MADRID, new Date('2026-07-15T12:00:00Z')),
-    ).toBe(6);
+    expect(offsetHoursBetween(CARACAS, MADRID, new Date('2026-01-15T12:00:00Z'))).toBe(5);
+    expect(offsetHoursBetween(CARACAS, MADRID, new Date('2026-07-15T12:00:00Z'))).toBe(6);
   });
 
   it('is zero between a zone and itself', () => {
@@ -171,18 +161,12 @@ describe('weekStartForAvailability', () => {
     );
 
     expect(weekStart).toBe('2026-08-17');
-    expect(weekStartKey(dayKeyInZone('2026-08-14T04:00:00+00:00', CARACAS))).toBe(
-      '2026-08-10',
-    );
+    expect(weekStartKey(dayKeyInZone('2026-08-14T04:00:00+00:00', CARACAS))).toBe('2026-08-10');
   });
 
   it('keeps the week the window opens in when the first slot is already there', () => {
     expect(
-      weekStartForAvailability(
-        '2026-08-11T04:00:00+00:00',
-        ['2026-08-13T12:00:00+00:00'],
-        CARACAS,
-      ),
+      weekStartForAvailability('2026-08-11T04:00:00+00:00', ['2026-08-13T12:00:00+00:00'], CARACAS),
     ).toBe('2026-08-10');
   });
 
@@ -190,20 +174,14 @@ describe('weekStartForAvailability', () => {
     expect(
       weekStartForAvailability(
         '2026-08-14T04:00:00+00:00',
-        [
-          '2026-08-24T12:00:00+00:00',
-          '2026-08-17T12:00:00+00:00',
-          '2026-08-20T12:00:00+00:00',
-        ],
+        ['2026-08-24T12:00:00+00:00', '2026-08-17T12:00:00+00:00', '2026-08-20T12:00:00+00:00'],
         CARACAS,
       ),
     ).toBe('2026-08-17');
   });
 
   it('falls back to the window start when there are no slots', () => {
-    expect(
-      weekStartForAvailability('2026-08-14T04:00:00+00:00', [], CARACAS),
-    ).toBe('2026-08-10');
+    expect(weekStartForAvailability('2026-08-14T04:00:00+00:00', [], CARACAS)).toBe('2026-08-10');
   });
 
   it('resolves the slot in the viewer zone, so the week can differ by viewer', () => {
