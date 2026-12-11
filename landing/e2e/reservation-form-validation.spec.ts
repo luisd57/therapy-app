@@ -38,8 +38,8 @@ test.describe('Reservation form - validation', (): void => {
 
     await expect(page.getByText('Solicitud recibida')).toHaveCount(0);
     const email: Locator = page.locator('#email');
-    expect(
-      await email.evaluate((el: HTMLInputElement): boolean => el.validity.typeMismatch),
-    ).toBe(true);
+    expect(await email.evaluate((el: HTMLInputElement): boolean => el.validity.typeMismatch)).toBe(
+      true,
+    );
   });
 });

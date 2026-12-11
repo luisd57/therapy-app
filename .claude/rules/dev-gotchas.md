@@ -32,6 +32,21 @@ more. Incident history and dates belong in project memory, not here.
   follows a config copy, the hand-written bindings are gone and the next container compile fails on
   `RateLimitSubscriber`'s `$apiLoginLimiter`. Re-check after any recipe runs.
 
+## Line endings
+
+`.gitattributes` forces LF in every checkout because `core.autocrlf=true` (the Windows default,
+set here) made the working copy CRLF while the index held LF. That broke four things:
+- The crontab: every job line ends in `\r`, sh fails it with "Bad fd number", and the jobs
+  silently never run.
+- `bin/console`: the shebang reads `php\r`, so the container answers "env: 'php\r': No such file
+  or directory".
+- `API/config/reference.php`: the container rewrites it with LF, so a CRLF checkout shows it as
+  modified while `git diff` is empty.
+- Node edit scripts: a match string with `\n` misses every line ending in `\r\n`.
+
+A checkout made before the rule can still be CRLF. `git ls-files --eol` shows `w/crlf` for it.
+Convert those files to LF and `git status` stays clean.
+
 ## Testing
 
 - Auditing the suite with `grep -l` measures the file, not the test. A file that freezes the clock
@@ -72,13 +87,11 @@ more. Incident history and dates belong in project memory, not here.
   itself returns, not against a 404. Production never renders that page.
 - Infection sets `TEST_TOKEN` per worker, from 1, even at one thread, and the test database name
   ends with it. With no `therapy_db_test1` every integration test fails on the connection and
-  Infection counts each failure as a kill, so the score reads near 100% and is false. Create one
-  database per thread first (the loop below covers `--threads=8`), then prove the setup with
-  `--noop`: it mutates nothing, so any mutant it reports killed is a broken setup. A full run is
-  13 to 19 minutes (ADR-0010).
-  ```bash
-  for n in $(seq 1 8); do docker compose exec -T -e TEST_TOKEN=$n php sh -c 'php bin/console doctrine:database:create --env=test --if-not-exists && php bin/console doctrine:migrations:migrate --env=test --no-interaction'; done
-  ```
+  Infection counts each failure as a kill, so the score reads near 100% and is false.
+  `scripts/infection.sh` creates and migrates one database per thread before it runs. That is one
+  of the three setup conditions in ADR-0010, so on a first run, or after changing a helper that
+  keeps state, still prove the setup with `--noop`: it mutates nothing, so any mutant it reports
+  killed is a broken setup. A full run is 13 to 19 minutes.
 - Test-env kernel logs go to `var/cache/test/kernel.log`, not stderr. Infection stops its initial
   run on the first stderr write, so a test that prints there breaks mutation testing, not PHPUnit.
 - `SymfonyStyle` blocks (`success`, `error`, `note` and the rest) wrap at the terminal width, and
