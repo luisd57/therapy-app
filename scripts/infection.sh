@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Runs Infection on the given src/ paths after making sure every worker has its test database.
+# Without therapy_db_test<n> each integration test fails on the connection, Infection counts that
+# as a kill and the score reads near 100%. See .claude/rules/dev-gotchas.md and ADR-0010.
+# Usage: bash scripts/infection.sh src/Application/Shared/InstantParser.php [more src/ paths]
+
+set -euo pipefail
+
+threads=8
+
+if [[ $# -eq 0 ]]; then
+  echo "Name at least one src/ path, relative to API/." >&2
+  exit 1
+fi
+
+cd "$(git rev-parse --show-toplevel)"
+
+if ! docker compose ps --status running --services | grep -qx php; then
+  echo "The stack is not running. Start it with: docker-compose up -d" >&2
+  exit 1
+fi
+
+# Both commands are no-ops once a worker's database exists and is migrated.
+for n in $(seq 1 "$threads"); do
+  MSYS_NO_PATHCONV=1 docker compose exec -T -e TEST_TOKEN="$n" php sh -c \
+    'php bin/console doctrine:database:create --env=test --if-not-exists -q && php bin/console doctrine:migrations:migrate --env=test --no-interaction -q'
+done
+
+paths=$(IFS=,; echo "$*")
+MSYS_NO_PATHCONV=1 docker compose exec -T php vendor/bin/infection \
+  --threads="$threads" --only-covering-test-cases --filter="$paths"
